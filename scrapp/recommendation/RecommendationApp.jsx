@@ -86,11 +86,11 @@ const EXPLORATIONS = [
   // 13: todo 56 px a la izquierda (26/11), también el destino del número
   { value: '13', label: '★ Exploración 13', name: 'Cuartos', author: 'Daniel', reco: 'quarters', exitTo: { x: 254, y: -133, s: 0.32, pop: true, ms: 550 }, offset: -56 },
   // 14: la 12 con el "cuándo" como línea de tiempo de ahora a 30 min (wireframe 13A)
-  { value: '14', label: '★ Exploración 14', name: 'Línea de tiempo', author: 'Daniel', reco: 'timeline', exitTo: { x: 310, y: -133, s: 0.32 } },
+  { value: '14', label: '★ Exploración 14', name: 'Línea de tiempo', author: 'Daniel', reco: 'timeline', revealDefault: 'image', exitTo: { x: 310, y: -133, s: 0.32 } },
   // 15: la 13 sin la botella en cuartos; la cantidad, como agua del color del rango dentro de la botella (wireframe 15C)
-  { value: '15', label: 'Exploración 15', name: 'Nivel de agua', author: 'Daniel', reco: 'level', exitTo: { x: 310, y: -133, s: 0.32 } },
+  { value: '15', label: 'Exploración 15', name: 'Nivel de agua', author: 'Daniel', reco: 'level', revealDefault: 'image', exitTo: { x: 310, y: -133, s: 0.32 } },
   // 16: la 15 con el agua por encima de la botella, un tanque translúcido más ancho (Figma 2018:54164)
-  { value: '16', label: '★ Exploración 16', name: 'Agua por encima', author: 'Daniel', reco: 'level', water: 'tank', exitTo: { x: 310, y: -133, s: 0.32 } },
+  { value: '16', label: '★ Exploración 16', name: 'Agua por encima', author: 'Daniel', reco: 'level', water: 'tank', revealDefault: 'image', exitTo: { x: 310, y: -133, s: 0.32 } },
 ];
 // (26/11) las y de exitTo llevan +20: el número del score subió 20 px y aterriza en el mismo sitio
 // el ☰ en el mismo sitio que en el microsite (debajo del "‹ Tareas"); el menú de rangos baja debajo de él
@@ -110,7 +110,8 @@ export default function RecommendationApp() {
   const score = ZONES.find(z => z.key === zoneKey)?.sample ?? 48;
   const [explo, setExploState] = useState(() => { const v = EXPLORE ? ss.get('reco:explo', '2') : '1'; return EXPLORATIONS.some(o => o.value === v) ? v : '1'; });
   const setExplo = v => { setExploState(v); ss.set('reco:explo', v); setExiting(false); setScreen('start'); };
-  const [revealMode, setRevealMode] = useState(() => ss.get('reco:reveal', 'ghost'));   // 12: cómo se desvela la botella
+  // 12: cómo se desvela la botella. Se guarda por exploración: la 14, 15 y 16 arrancan en la imagen (Daniel, 27/11)
+  const [revealPick, setRevealPick] = useState({});
   const [popMode, setPopMode] = useState(() => ss.get('reco:pop', 'one'));   // 12: el pulso de la botella con el destello
   const [path, setPath] = useState(() => ss.get('reco:path', 'straight'));   // cómo viaja el número del score (26/11); recta por defecto (27/11)
   const [plateOz, setPlateOz] = useState(() => ss.get('reco:plateoz', 'no'));   // 12: el letrero pequeño de los oz
@@ -128,6 +129,8 @@ export default function RecommendationApp() {
   const [timer, setTimer] = useState('on');         // 'off' = la recomendación se queda (para mirarla con calma)
   const graphic = EXPLORATIONS.find(o => o.value === explo)?.graphic;
   const exploration = EXPLORATIONS.find(o => o.value === explo);
+  const revealMode = revealPick[explo] ?? ss.get(`reco:reveal:${explo}`, exploration?.revealDefault ?? 'ghost');
+  const setRevealMode = v => { setRevealPick(p => ({ ...p, [explo]: v })); ss.set(`reco:reveal:${explo}`, v); };
   const neutral = explo !== '1';   // 2 en adelante: sin el escudo de Dallas en la portada
 
   const stripesOn = ['quarters', 'timeline', 'level'].includes(exploration?.reco) && bgMode !== 'none' && bgAt === 'label';
@@ -279,7 +282,7 @@ export default function RecommendationApp() {
           // pasada (score → recomendación) con ese rango. Volver a la portada: tecla R
           { id: 'range', label: 'Rango', value: zoneKey, onChange: startRun, options: ZONES.map(z => ({ value: z.key, label: z.short })) },
           // la 13 ya no los tiene (27/11): Desvelado fijo en Imagen y Pulso fijo en Muelle
-          ...(['reveal', 'timeline', 'level'].includes(exploration?.reco) ? [{ id: 'reveal', label: 'Desvelado', value: revealMode, onChange: v => { setRevealMode(v); ss.set('reco:reveal', v); }, options: [
+          ...(['reveal', 'timeline', 'level'].includes(exploration?.reco) ? [{ id: 'reveal', label: 'Desvelado', value: revealMode, onChange: setRevealMode, options: [
             { value: 'ghost', label: 'Blanco 3D' }, { value: 'image', label: 'Imagen' },
           ] }, { id: 'pop', label: 'Pulso', value: popMode, onChange: v => { setPopMode(v); ss.set('reco:pop', v); }, options: [
             { value: 'one', label: 'Un rebote' }, { value: 'spring', label: 'Muelle' },
