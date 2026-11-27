@@ -112,7 +112,7 @@ export default function RecommendationApp() {
   const setExplo = v => { setExploState(v); ss.set('reco:explo', v); setExiting(false); setScreen('start'); };
   const [revealMode, setRevealMode] = useState(() => ss.get('reco:reveal', 'ghost'));   // 12: cómo se desvela la botella
   const [popMode, setPopMode] = useState(() => ss.get('reco:pop', 'one'));   // 12: el pulso de la botella con el destello
-  const [path, setPath] = useState(() => ss.get('reco:path', 'curve'));   // cómo viaja el número del score (26/11)
+  const [path, setPath] = useState(() => ss.get('reco:path', 'straight'));   // cómo viaja el número del score (26/11); recta por defecto (27/11)
   const [plateOz, setPlateOz] = useState(() => ss.get('reco:plateoz', 'no'));   // 12: el letrero pequeño de los oz
   const [quartersFrom, setQuartersFrom] = useState(() => ss.get('reco:quarters', 'bottom'));   // 13: qué cuartos se llenan
   const [waterMode, setWaterMode] = useState(() => ss.get('reco:water', 'white'));   // 15: cómo se ve el agua
@@ -324,7 +324,7 @@ export default function RecommendationApp() {
             { value: 'below', label: 'Más abajo' }, { value: 'none', label: 'Sin él' },
           ] }] : []),
           { id: 'path', label: 'Trayectoria del score', value: path, onChange: v => { setPath(v); ss.set('reco:path', v); }, options: [
-            { value: 'curve', label: 'Curva' }, { value: 'straight', label: 'Recta' },
+            { value: 'straight', label: 'Recta' }, { value: 'curve', label: 'Curva' },
           ] },
           { id: 'timer', label: 'Contador', value: timer, onChange: setTimer, options: [
             { value: 'on', label: 'Sí (12 s)' }, { value: 'off', label: 'No: se queda' }] },

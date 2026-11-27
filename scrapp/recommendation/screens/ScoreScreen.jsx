@@ -43,9 +43,11 @@ export default function ScoreScreen({ score = 48, exiting = false, variant = 'da
   // y curva de tiempo que la recta.
   useEffect(() => {
     const el = numRef.current;
-    if (!curve || !exiting || shrinkTo || !el) return undefined;
     const to = exitTo ?? (original ? { x: -410, y: -203, s: 0.32 } : { x: -410, y: -241, s: 0.32 });
-    const cx = to.x * 0.7, cy = 0;   // control: avanza de lado antes de subir (poco pronunciada)
+    // en recta solo hace falta cuando hay salto o tiempo propio (la 13): el resto lo hace la transición de CSS
+    if ((!curve && !to.pop && !to.ms) || !exiting || shrinkTo || !el) return undefined;
+    // control: en curva avanza de lado antes de subir (poco pronunciada); en recta, a mitad de camino (línea recta)
+    const cx = curve ? to.x * 0.7 : to.x / 2, cy = curve ? 0 : to.y / 2;
     // to.pop (la 13, 27/11): el número llega a su sitio ya más pequeño de la cuenta (85 %) y de ahí salta a su tamaño,
     // pasándose un pelo, todo dentro del mismo viaje (no llega, se queda y luego late). Hasta popAt viaja y se encoge;
     // el resto es el salto, en el sitio
