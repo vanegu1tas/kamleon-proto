@@ -1,0 +1,224 @@
+/* (26/11) tiempos de la 13 sin la placa ni el gris: la cantidad sale al asentarse la botella (1.75 s), los cuartos se
+   llenan 1.85–2.6, "in the next 30 min" 2.55, rayo 3. */
+/* Exploración 13 · Cuartos — copia de la 12 con la botella en cuartos debajo del producto (abajo del todo).
+   La 12: Exploración 12 · Desvelado — copia de la 10 con la botella que se desvela con la espiral (ver RecoReveal.jsx).
+   La 10: copia de la 9 (RecoMorph) sin la silueta. Desde que entra: espiral 0.35–1.1 → destello y
+   chispas 1.1 (la botella se desvela) → fondo 1.7 → gris y placa 1.8 → cantidad 1.9–2.1 → porqué 2.4 → rayo 3.0. */
+/* 26/11, después: el ritmo de la 2 (rango 0.15 → "Carlos, drink" 0.35 → producto 0.45 → botella 0.6 → gris y placa 1.3 →
+   cantidad 1.4–1.6 → porqué 1.9); el rayo aparece a los 2.5 s (ya está toda la info) y luego parpadea; la botella de fondo y las gotas
+   aparecen por opacidad cuando la botella ya está (1.2 s; Daniel: cambiará con el producto). Antes: */
+/* 26/11 (Daniel: entraban demasiadas cosas por turnos; la botella de fondo distraía): dos tiempos, todo lo fijo a
+   la vez (0.2 s) y luego la placa entera sube con el gris (1 s). Fondo de 0.14 a 0.06, gotas de 0.07 a 0.04. */
+/* Exploración 6 · Mezcla — copia de la 5 (Figma 2009:53922) con la composición de la 2.
+   Los textos van con la base abajo (como en el frame: top = su línea de abajo, translateY(-100%)). */
+.screen {
+  position: relative; width: 1280px; height: 800px; overflow: hidden; color: #FFFFFF;
+  font-family: var(--font-family-primary);
+  /* el negro del score (Daniel, 26/11: que se sienta unificado). El frame traía un degradado gris azulado:
+     radial-gradient(672px 379px at -67px 644px, rgba(38,46,55,.8), transparent), linear-gradient(90deg, #090C0F, #11161B, #1D242C) */
+  background: #000000;
+  --fb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Entrada (26/11): el número llega viajando desde el score (no se anima aquí) y lo demás entra detrás, en orden:
+   jugador y rango → frase y producto → botella → placa → fondo. Los textos con base abajo llevan su translateY(-100%). */
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.7); } }
+@keyframes riseB { from { opacity: 0; transform: translateY(calc(-100% + 24px)); } to { opacity: 1; transform: translateY(-100%); } }
+@keyframes slideB { from { opacity: 0; transform: translate(-16px, -100%); } to { opacity: 1; transform: translateY(-100%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(60px); } }
+@keyframes plateIn { from { opacity: 0; transform: translateX(28px); } }
+@keyframes plateInB { from { opacity: 0; transform: translate(28px, -100%); } to { opacity: 1; transform: translateY(-100%); } }
+@keyframes fadeB { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: translateY(-100%); } }
+/* rayo intermitente: un parpadeo corto y luego quieto (como un neón), después de toda la info */
+@keyframes flicker { 0%, 55%, 100% { opacity: 1; } 62% { opacity: 0.25; } 68% { opacity: 1; } 74% { opacity: 0.4; } 80% { opacity: 1; } }
+/* la silueta: se dibuja (dashoffset), parpadea como una descarga mientras avanza y, cerrada, destella y se va */
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes zap { 0%, 100% { opacity: 1; } 20% { opacity: 0.55; } 24% { opacity: 1; } 52% { opacity: 0.7; } 55% { opacity: 1; } 80% { opacity: 0.6; } 83% { opacity: 1; } }
+@keyframes closeFlash { 0% { opacity: 1; } 25% { opacity: 1; filter: brightness(1.8); } 100% { opacity: 0; } }
+@keyframes reveal { from { opacity: 0; filter: brightness(2.2) saturate(0.4); } to { opacity: 1; filter: none; } }
+@keyframes grow { from { transform: scaleX(0); } }
+.screen > *, .left > * { position: absolute; margin: 0; }
+/* grupo de la botella: 400 px a la izquierda (botella centrada en x 400 en vez de 853) */
+.left { inset: 0; --left-x: -456px; transform: translateX(var(--left-x)); }   /* (26/11) todo 56 px más a la izquierda (antes -400): composición centrada */   /* 400 y no 453: así el tapón no pisa el rango del score */
+.screen img { display: block; max-width: none; pointer-events: none; }
+
+/* botella gigante de fondo, girada 15°, en overlay al 50 % */
+.bigBottleBox { animation: fade 1.1s ease-out 1.4s both; left: 573px; top: -393px; width: 1010px; height: 1672px; display: flex; align-items: center; justify-content: center; }
+/* el overlay va en la caja (no en la imagen): la caja, con opacidad y giro, aísla su contenido y la imagen no llegaría a
+   mezclarse con el fondo */
+.bigBottle { position: relative; width: 627px; height: 1563px; opacity: 0.06; transform: rotate(15deg); flex: none; filter: grayscale(1); }   /* sobre negro el overlay del frame no se ve: mezcla normal y tenue */
+.bigBottle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }   /* como en el frame: estirada a la caja */
+.drops { left: 680px; top: 0; width: 600px; height: 800px; object-fit: cover; opacity: 0.04; mix-blend-mode: screen; animation: fade 1.1s ease-out 1.4s both; 
+  /* sobre negro el borde izquierdo de la foto se marcaba: se desvanece */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); }   /* corrida a la izquierda, su borde derecho cortaba en mitad de la pantalla: se desvanece por los dos lados */
+
+/* botella: recorte de la foto (264×659) y su brillo detrás */
+.glow { animation: fade 0.6s ease-out 1.25s both; left: 680px; top: 55px; width: 347px; height: 708px; }
+.bottle { animation: reveal 0.6s ease-out 1.25s both, bottlePopOne 0.65s linear 1.22s both; transform-origin: 50% 60%;   /* visible desde el principio, recortada por la espiral; al destello, brilla */ left: 721px; top: 89px; width: 264px; height: 659px; overflow: hidden; }
+.bottle img { position: absolute; left: -124.33%; top: -23.18%; width: 355.61%; height: 142.7%; }
+/* la botella a dos capas (como la Exploración 2): abajo en gris, encima a color recortada hasta la marca */
+.bottleDim { opacity: 0.28; filter: grayscale(1); }
+.bottleLit { position: absolute; inset: 0; transition: clip-path 1.6s cubic-bezier(0.45, 0, 0.2, 1); }
+/* la placa entera (flechas, línea, placa y textos) baja hasta la marca a la vez que la botella se vacía */
+/* (26/11, Daniel) la placa en tres tiempos: 1) sube solo la línea con las flechas, con el gris (1.6 s, arranca y frena
+   suave); 2) al parar, la franja negra crece del centro a los lados; 3) las letras suben desde abajo dentro de la franja */
+.marker { position: absolute; inset: 0; pointer-events: none; transition: transform 1.6s cubic-bezier(0.45, 0, 0.2, 1); }
+.marker > * { position: absolute; margin: 0; }
+
+/* placa FULL BOTTLE */
+.arrow { animation: fade 0.3s ease-out 2.15s both; top: 153px; width: 24px; height: 13.4px; margin-top: 0.3px !important; }
+.arrowRight { left: 1061px; }
+.arrowLeft { left: 623px; transform: scaleX(-1); }
+.line { animation: fade 0.3s ease-out 2.15s both; left: 660px; top: 159.5px; width: 388px; height: 2px; background: #DB4D00; }
+.plate { animation: plateGrow 0.45s cubic-bezier(0.22, 1, 0.36, 1) 3.75s both; transform-origin: center; left: 699px; top: 131px; width: 319px; height: 58px; }
+.plateOz { animation: plateGrow 0.35s cubic-bezier(0.22, 1, 0.36, 1) 3.95s both; transform-origin: center; left: 806px; top: 189px; width: 108px; height: 24px; }
+.fullBottle {
+  left: 732px; top: 186px; transform: translateY(-100%); white-space: nowrap; animation: textUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 3.95s both;
+  font-size: 40px; font-weight: 700; font-style: italic; text-transform: uppercase; line-height: normal;
+}
+.oz {
+  left: 840px; top: 211px; transform: translateY(-100%); white-space: nowrap; animation: textUpSm 0.35s cubic-bezier(0.22, 1, 0.36, 1) 4.15s both;
+  font-size: 19.733px; font-weight: 700; font-style: italic; text-transform: uppercase; line-height: normal;
+}
+.ozUnit { font-size: 9.867px; text-transform: none; }
+
+/* rayo de Gatorade, a la derecha */
+.bolt { animation: fade 0.5s ease-out 3s both, flicker 2.4s ease-in-out 3.5s infinite; left: 1042.5px; top: 414px; width: 108.5px; height: 82.5px; overflow: visible; }
+.bolt2 { left: 1038.3px; top: 409.5px; width: 120.8px; height: 91.3px; }
+.bolt1 { left: 1041.1px; top: 412.5px; width: 112.6px; height: 85.4px; }
+
+
+
+/* score como en la 2 (RecoNeutral): misma caja que la recomendación de Dallas, escalada 0.32 en (20, 100) */
+.scoreBox {
+  left: 684px; top: 170px; width: 420px; height: 200px;   /* −56 (26/11) */   /* opción C (26/11): encabeza el bloque de texto; la caja centra los dígitos, que empiezan ~20 px dentro (en 760, con el texto) */
+  display: flex; align-items: baseline; justify-content: center; gap: 8px;
+  transform: scale(0.32); transform-origin: left top; font-weight: 500;
+}
+.scoreNumber { font-size: 200px; line-height: 1; letter-spacing: -4px; }
+.scorePercent { font-size: 64px; line-height: 1; }
+.scoreLabel { left: 808px; top: 204px;   /* base en 225, la del 48 (medido, 26/11); a 12 px del % */ font-size: 24px; font-weight: 500; text-transform: uppercase; line-height: 1; animation: fade 0.4s ease-out 0.15s both; }
+
+/* bloque de texto a la derecha (el de la 2), con el producto en la cursiva gruesa de la 5 */
+.text { left: 704px; top: 282px; width: 440px; }
+/* separa el diagnóstico (score) de la recomendación */
+.divider { left: 704px; top: 256px; width: 440px; height: 1px; background: rgba(255, 255, 255, 0.16); transform-origin: left; animation: grow 0.6s var(--fb-ease) 0.2s both; }
+.text > * { margin: 0; animation: rise 0.55s var(--fb-ease) both; }
+.kicker { font-size: 28px; color: #9E9E9E; animation-delay: 1.2s !important; }   /* con el destello (1.2 s), no antes de que exista la botella (Daniel, 26/11) */
+.product { margin-top: 4px !important; font-size: 72px; font-weight: 700; font-style: italic; line-height: 1.1; animation-delay: 1.3s !important; }
+.amount { margin-top: 32px !important; font-size: 48px; font-weight: 500; line-height: 1; animation-delay: 1.8s !important; }
+.amount > span:not(.num) { font-size: 28px; color: #9E9E9E; font-weight: 400; }
+.amountHint { margin-top: 10px !important; font-size: 24px; animation-delay: 1.9s !important; }
+.when { margin-top: 4px !important; font-size: 24px; color: #9E9E9E; animation-delay: 2.55s !important; }
+.why { margin-top: 44px !important; font-size: 20px; color: #9E9E9E; animation-delay: 4.65s !important; }
+
+
+
+/* espiral del desvelado (Spiral.jsx): en la caja de la botella; atrás más tenue */
+.spiral { left: 721px; top: 89px; width: 264px; height: 659px; overflow: visible; pointer-events: none; }
+.spiralBack { opacity: 0.45; }
+.spiralGlow, .spiralCore { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.spiralGlow { stroke-width: 9; filter: blur(4px); }
+.spiralCore { stroke: #FFFFFF; stroke-width: 2.2; }
+@keyframes spark { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); } }
+.spark { transform-box: fill-box; transform-origin: center; animation: spark 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+
+/* el destello fuerte al llegar arriba: blanco que se abre sobre la botella, con el color del rango en el borde */
+@keyframes flare { 0% { filter: none; } 15% { filter: brightness(2.2) saturate(0.4); } 100% { filter: none; } }
+@keyframes flashBurst { 0% { opacity: 0; transform: scale(0.5); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7); } }
+.flash { left: 721px; top: 89px; width: 264px; height: 659px; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, #FFFFFF 0%, rgba(255, 255, 255, 0.9) 30%, var(--c) 60%, transparent 100%);
+  filter: blur(6px); animation: flashBurst 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) 1.2s both; }
+/* (26/11) el halo arranca 0.05 s antes que la botella blanca y se apaga antes de que ella recupere el color: si iba a la
+   par, sobre la botella blanca no se veía y aparecía después, cuando ella ya no estaba blanca */
+/* el estallido de chispas */
+.burst { left: 721px; top: 89px; width: 264px; height: 659px; overflow: visible; pointer-events: none; }
+@keyframes burstOut { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
+.burstSpark { transform-box: fill-box; transform-origin: center; opacity: 0; animation: burstOut 0.7s cubic-bezier(0.15, 0.8, 0.3, 1) both;
+  filter: drop-shadow(0 0 4px #FFFFFF); }
+
+/* la botella en blanco translúcido que descubre la espiral (misma caja y recorte que .bottle); se va con el destello */
+@keyframes ghostOut { to { opacity: 0; } }
+.ghost { left: 721px; top: 89px; width: 264px; height: 659px; overflow: hidden; opacity: 0.45; animation: ghostOut 0.4s ease-out 1.3s forwards; }
+/* volumen falso: opacidad por columnas, casi cero en los lados y el máximo algo a la izquierda del centro (el brillo de un
+   cilindro iluminado desde la izquierda) */
+.ghostBody { position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.06) 8%, rgba(0,0,0,0.55) 24%, #000 38%, rgba(0,0,0,0.8) 52%, rgba(0,0,0,0.3) 74%, rgba(0,0,0,0.05) 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.06) 8%, rgba(0,0,0,0.55) 24%, #000 38%, rgba(0,0,0,0.8) 52%, rgba(0,0,0,0.3) 74%, rgba(0,0,0,0.05) 92%, transparent 100%); }
+.ghostBody img { position: absolute; left: -124.33%; top: -23.18%; width: 355.61%; height: 142.7%; filter: brightness(0) invert(1); }
+/* modo 'image': la foto se descubre con la espiral (visible desde el principio, recortada por la máscara) y al destello brilla */
+.bottle.bottleImage { animation: flare 0.6s ease-out 1.25s both, bottlePopOne 0.65s linear 1.22s both; }
+/* (los nombres de keyframes no pueden ir en una variable: CSS Modules no los traduce) */
+.bottle.popSpring { animation: reveal 0.6s ease-out 1.25s both, bottlePop 0.85s linear 1.22s both; }
+.bottle.bottleImage.popSpring { animation: flare 0.6s ease-out 1.25s both, bottlePop 0.85s linear 1.22s both; }
+/* con el destello la botella late: crece un 5 %, se pasa un poco al volver y se asienta (Daniel, 26/11) */
+/* (26/11) al volver, un spring: se pasa, rebota y se asienta en oscilaciones que se apagan */
+@keyframes bottlePop {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  22% { transform: scale(1.06); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  45% { transform: scale(0.965); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  65% { transform: scale(1.018); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  82% { transform: scale(0.994); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  100% { transform: scale(1); }
+}
+/* engranaje "Pulso" (26/11): un solo rebote (por defecto) o el muelle de varios */
+@keyframes bottlePopOne {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  30% { transform: scale(1.06); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  62% { transform: scale(0.975); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  100% { transform: scale(1); }
+}
+/* la franja crece del centro a los lados */
+@keyframes plateGrow { from { transform: scaleX(0); } }
+/* las letras suben desde abajo dentro de la franja: se mueven hacia arriba y el recorte las acompaña en sentido
+   contrario, así la ventana visible queda fija (el borde de abajo de la franja) */
+@keyframes textUp { from { transform: translateY(calc(-100% + 44px)); clip-path: inset(0 0 44px 0); } to { transform: translateY(-100%); clip-path: inset(0 0 0 0); } }
+@keyframes textUpSm { from { transform: translateY(calc(-100% + 20px)); clip-path: inset(0 0 20px 0); } to { transform: translateY(-100%); clip-path: inset(0 0 0 0); } }
+/* (26/11) la cantidad sale con la placa y con su mismo movimiento: cada línea sube desde abajo dentro de su propio
+   renglón (a la vez que "HALF BOTTLE"); "in the next 30 min" y el porqué, después, con un fundido */
+@keyframes lineUp { from { transform: translateY(100%); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
+.amount, .amountHint { animation-name: lineUp !important; animation-duration: 0.45s !important; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important; }
+.when, .why { animation-name: fade !important; animation-duration: 0.5s !important; }
+
+/* 13: la cantidad con la botella en cuartos */
+.dose { display: flex; align-items: center; gap: 22px; margin-top: 60px;   /* (26/11) más separada de "Gatorlyte", antes 28 */ animation: fade 0.4s ease-out 1.75s both !important; }
+.doseText > * { margin: 0; }
+.dose .amount { margin-top: 0 !important; }
+/* cifras de ancho fijo mientras cuentan, solo en los números: aplicado a todo el renglón, esta fuente ensancha también los espacios */
+.num { font-variant-numeric: tabular-nums; }
+/* los oz y la fracción entran con la botella, sin animación propia (Daniel, 26/11: entraban dos veces) */
+.dose .amount, .dose .amountHint { animation: none !important; }
+.quartersIcon { flex: none; overflow: visible; display: block; }
+.qOutline { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 7; }
+.qOff { fill: rgba(255, 255, 255, 0.10); }
+.qDivider { fill: #000000; }   /* el negro del fondo: se lee como un corte */
+/* los cuartos que se toman se llenan como líquido: cada uno sube desde su base, uno tras otro (26/11) */
+@keyframes qFill { from { transform: scaleY(0); } }
+.qOn { fill: #FFFFFF; transform-box: fill-box; transform-origin: bottom; animation: qFill 0.38s cubic-bezier(0.45, 0, 0.55, 1) both; }   /* la duración la pone BottleQuarters: cuartos × FILL_S */
+
+/* "in the next 30 min" separado de la dosis (Daniel, 26/11) */
+.whenBelow { margin-top: 36px !important; }
+
+/* "Entrada del Dehydrated" (27/11). El número llega y late en su sitio (crece un poco y vuelve, 0.45 s);
+   cuando ya está quieto, la etiqueta sube de abajo arriba dentro de su renglón (recorte fijo, como las letras de la
+   placa) y la línea se dibuja desde el número. (El empujón desde detrás del % no gustó.) */
+/* (27/11) sin moverse a los lados: el número solo crece un poco y vuelve a su tamaño, en su sitio. La caja escala desde
+   su esquina (scale 0.32): para que crezca desde el centro de los dígitos se compensa con un translate (caja de 420×200) */
+@keyframes scorePush {
+  0% { transform: translate(0, 0) scale(0.32); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  40% { transform: translate(-6.3px, -3px) scale(0.35); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  100% { transform: translate(0, 0) scale(0.32); }
+}
+.scorePush {}   /* (27/11) ya no late aquí: el salto va al final del viaje (exitTo.pop en ScoreScreen) */
+@keyframes labelRise {
+  from { transform: translateY(100%); clip-path: inset(0 0 100% 0); }
+  to { transform: none; clip-path: inset(0 0 0 0); }
+}
+.scoreLabel.labelPush { animation: labelRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.divider.dividerPush { animation: grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+
+/* (27/11) la etiqueta y la línea salen ya en la pantalla del score: allí van solas (sin .screen) y aquí, quietas */
+.headerOnly { position: absolute; inset: 0; font-family: var(--font-family-primary); pointer-events: none; }
+.headerOnly > * { position: absolute; margin: 0; }
+.scoreLabel.headerStatic, .divider.headerStatic { animation: none; }

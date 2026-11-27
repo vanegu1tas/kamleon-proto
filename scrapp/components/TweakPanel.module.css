@@ -301,6 +301,15 @@
   color: var(--text);
 }
 
+/* ─── Slider (control: 'range') ─── */
+.range {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+
 /* ─── Interruptor segmentado (2 opciones) ─── */
 
 .segmented {

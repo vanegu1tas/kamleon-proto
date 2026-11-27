@@ -1,0 +1,82 @@
+/* Exploración 5 · Botella entera — medidas del Figma 2009:53922 (Explorations - Web App 2.1) en la pantalla de 1280×800.
+   Los textos van con la base abajo (como en el frame: top = su línea de abajo, translateY(-100%)). */
+.screen {
+  position: relative; width: 1280px; height: 800px; overflow: hidden; color: #FFFFFF;
+  font-family: var(--font-family-primary);
+  /* el negro del score (Daniel, 26/11: que se sienta unificado). El frame traía un degradado gris azulado:
+     radial-gradient(672px 379px at -67px 644px, rgba(38,46,55,.8), transparent), linear-gradient(90deg, #090C0F, #11161B, #1D242C) */
+  background: #000000;
+  --fb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Entrada (26/11): el número llega viajando desde el score (no se anima aquí) y lo demás entra detrás, en orden:
+   jugador y rango → frase y producto → botella → placa → fondo. Los textos con base abajo llevan su translateY(-100%). */
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.7); } }
+@keyframes riseB { from { opacity: 0; transform: translateY(calc(-100% + 24px)); } to { opacity: 1; transform: translateY(-100%); } }
+@keyframes slideB { from { opacity: 0; transform: translate(-16px, -100%); } to { opacity: 1; transform: translateY(-100%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(60px); } }
+@keyframes plateIn { from { opacity: 0; transform: translateX(28px); } }
+@keyframes plateInB { from { opacity: 0; transform: translate(28px, -100%); } to { opacity: 1; transform: translateY(-100%); } }
+@keyframes grow { from { transform: scaleX(0); } }
+.screen > * { position: absolute; margin: 0; }
+.screen img { display: block; max-width: none; pointer-events: none; }
+
+/* botella gigante de fondo, girada 15°, en overlay al 50 % */
+.bigBottleBox { animation: fade 1.4s ease-out 0.6s both; left: 573px; top: -393px; width: 1010px; height: 1672px; display: flex; align-items: center; justify-content: center; }
+/* el overlay va en la caja (no en la imagen): la caja, con opacidad y giro, aísla su contenido y la imagen no llegaría a
+   mezclarse con el fondo */
+.bigBottle { position: relative; width: 627px; height: 1563px; opacity: 0.14; transform: rotate(15deg); flex: none; filter: grayscale(1); }   /* sobre negro el overlay del frame no se ve: mezcla normal y tenue */
+.bigBottle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }   /* como en el frame: estirada a la caja */
+.drops { left: 680px; top: 0; width: 600px; height: 800px; object-fit: cover; opacity: 0.07; mix-blend-mode: screen; animation: fade 1.4s ease-out 0.6s both;
+  /* sobre negro el borde izquierdo de la foto se marcaba: se desvanece */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+
+/* botella: recorte de la foto (264×659) y su brillo detrás */
+.glow { animation: fade 1s ease-out 0.7s both; left: 680px; top: 55px; width: 347px; height: 708px; }
+.bottle { animation: rise 1s var(--fb-ease) 0.45s both; left: 721px; top: 89px; width: 264px; height: 659px; overflow: hidden; }
+.bottle img { position: absolute; left: -124.33%; top: -23.18%; width: 355.61%; height: 142.7%; }
+/* la botella a dos capas (como la Exploración 2): abajo en gris, encima a color recortada hasta la marca */
+.bottleDim { opacity: 0.28; filter: grayscale(1); }
+.bottleLit { position: absolute; inset: 0; transition: clip-path 2.4s cubic-bezier(0.16, 1, 0.3, 1); }
+/* la placa entera (flechas, línea, placa y textos) baja hasta la marca a la vez que la botella se vacía */
+.marker { position: absolute; inset: 0; pointer-events: none; transition: transform 2.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.marker > * { position: absolute; margin: 0; }
+
+/* placa FULL BOTTLE */
+.arrow { animation: fade 0.4s ease-out 1.35s both; top: 153px; width: 24px; height: 13.4px; margin-top: 0.3px !important; }
+.arrowRight { left: 1061px; }
+.arrowLeft { left: 623px; transform: scaleX(-1); }
+.line { animation: grow 0.6s var(--fb-ease) 1.2s both; left: 660px; top: 159.5px; width: 388px; height: 2px; background: #DB4D00; }
+.plate { animation: plateIn 0.6s var(--fb-ease) 1s both; left: 699px; top: 131px; width: 319px; height: 58px; }
+.plateOz { animation: plateIn 0.6s var(--fb-ease) 1.1s both; left: 806px; top: 189px; width: 108px; height: 24px; }
+.fullBottle {
+  left: 732px; top: 186px; transform: translateY(-100%); white-space: nowrap; animation: plateInB 0.6s var(--fb-ease) 1.05s both;
+  font-size: 40px; font-weight: 700; font-style: italic; text-transform: uppercase; line-height: normal;
+}
+.oz {
+  left: 840px; top: 211px; transform: translateY(-100%); white-space: nowrap; animation: plateInB 0.6s var(--fb-ease) 1.15s both;
+  font-size: 19.733px; font-weight: 700; font-style: italic; text-transform: uppercase; line-height: normal;
+}
+.ozUnit { font-size: 9.867px; text-transform: none; }
+
+/* rayo de Gatorade, a la derecha */
+.bolt { animation: fade 1s ease-out 1.4s both; left: 1042.5px; top: 414px; width: 108.5px; height: 82.5px; overflow: visible; }
+.bolt2 { left: 1038.3px; top: 409.5px; width: 120.8px; height: 91.3px; }
+.bolt1 { left: 1041.1px; top: 412.5px; width: 112.6px; height: 85.4px; }
+
+/* jugador: anillo del color del rango y foto con borde blanco al 50 % */
+.ring { animation: pop 0.6s var(--fb-ease) 0.1s both; left: 56px; top: 70px; width: 140px; height: 140px; border-radius: 50%; border: 5.14px solid; box-sizing: border-box; }
+.photo { animation: pop 0.6s var(--fb-ease) 0.18s both; left: 67px; top: 81px; width: 118px; height: 118px; border-radius: 87px; object-fit: cover; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.5); outline: 3px solid rgba(255, 255, 255, 0.5); outline-offset: -3px; }
+
+/* score y rango */
+.number { left: 279px; top: 168px; transform: translate(-50%, -100%); font-size: 88px; font-weight: 500; line-height: normal; }
+.percent { left: 347.24px; top: 153px; transform: translate(-50%, -100%); font-size: 32px; font-weight: 500; line-height: normal; }
+.range {
+  left: 228px; top: 204px; transform: translateY(-100%); white-space: nowrap; animation: slideB 0.5s var(--fb-ease) 0.15s both;
+  font-size: 40px; font-weight: 700; font-style: italic; text-transform: uppercase; line-height: normal;
+}
+
+/* frase y producto */
+.lead { animation: riseB 0.7s var(--fb-ease) 0.3s both; left: 56px; top: 443px; transform: translateY(-100%); width: 517px; font-size: 56px; font-weight: 400; line-height: 1.2; }
+.product { animation: riseB 0.7s var(--fb-ease) 0.42s both; left: 56px; top: 569px; transform: translateY(-100%); white-space: nowrap; font-size: 72px; font-weight: 700; font-style: italic; line-height: 1.2; }

@@ -18,15 +18,55 @@ function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export default function ScoreScreen({ score = 48, exiting = false }) {
-  const [display, setDisplay] = useState(0);   // número que va subiendo
-  const [angle, setAngle]     = useState(ANGLES[0].a1);
-  const [revealed, setRevealed] = useState(false); // etiquetas de abajo y halo
+// variant 'original' (exploraciones 2–4; Daniel 26/11, Figma "Score Exploration" 1122:3291): el punto se pinta del
+// color del rango con anillo blanco, y la línea blanca interior marca siempre el rango óptimo (no el tramo alcanzado).
+// exitTo (26/11): a dónde viaja el número al salir, si la recomendación lo pone en otro sitio ({ x, y, s }: translate y
+// escala desde su caja); sin él, a la esquina de siempre (CSS .screenExiting .center)
+// shrinkTo (Exploración 7, 26/11): en vez de apagarse y mandar el número a la esquina, el score entero (arco, número y
+// rango) se encoge y se va a un lado ({ x, y, s }: translate desde su sitio y escala desde el centro del arco); la frase
+// de debajo del rango se apaga. settled: ya llegado (sin animación), para que la recomendación lo pinte igual.
+export default function ScoreScreen({ score = 48, exiting = false, variant = 'dallas', exitTo, shrinkTo, settled = false, instant = false, keepZone = false, curve = false, backdrop = null }) {
+  // keepZone (Exploración 9, 26/11): al salir todo se apaga en su sitio (sin encogerse) salvo el punto, que recoge ZoneTrace
+  // ahí mismo: es el que dibuja la silueta de la botella
+  const fadeOut = keepZone && exiting ? { opacity: 0, transition: 'opacity 0.5s ease-out' } : undefined;
+  const done = settled || instant;   // instant (tecla A): el score ya quieto, sin la cuenta, pero en su sitio
+  const original = variant === 'original';
+  const [display, setDisplay] = useState(done ? score : 0);   // número que va subiendo
+  const [angle, setAngle]     = useState(done ? scoreToAngle(score) : ANGLES[0].a1);
+  const [revealed, setRevealed] = useState(done); // etiquetas de abajo y halo
+  const shrunk = shrinkTo && (exiting || settled);
   const rafRef = useRef(null);
+  const numRef = useRef(null);
+
+  // curve (engranaje "Trayectoria", 26/11): el número viaja en curva suave, primero hacia el lado y luego sube (un
+  // Bézier cuadrático con el control a la altura de la salida), en vez de en línea recta. Mismo destino, escala, tiempo
+  // y curva de tiempo que la recta.
+  useEffect(() => {
+    const el = numRef.current;
+    if (!curve || !exiting || shrinkTo || !el) return undefined;
+    const to = exitTo ?? (original ? { x: -410, y: -203, s: 0.32 } : { x: -410, y: -241, s: 0.32 });
+    const cx = to.x * 0.7, cy = 0;   // control: avanza de lado antes de subir (poco pronunciada)
+    // to.pop (la 13, 27/11): el número llega a su sitio ya más pequeño de la cuenta (85 %) y de ahí salta a su tamaño,
+    // pasándose un pelo, todo dentro del mismo viaje (no llega, se queda y luego late). Hasta popAt viaja y se encoge;
+    // el resto es el salto, en el sitio
+    const popAt = to.pop ? 0.8 : 1;
+    const backOut = q => { const c = 1.7; return 1 + (c + 1) * (q - 1) ** 3 + c * (q - 1) ** 2; };
+    const frames = Array.from({ length: 25 }, (_, i) => {
+      const t = i / 24, tp = Math.min(1, t / popAt), u = 1 - tp;
+      const x = 2 * u * tp * cx + tp * tp * to.x, y = 2 * u * tp * cy + tp * tp * to.y;
+      const small = to.pop ? to.s * 0.85 : to.s;
+      const sc = t <= popAt ? 1 + (small - 1) * tp : to.s * (0.85 + 0.15 * backOut((t - popAt) / (1 - popAt)));
+      return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${sc.toFixed(3)})` };
+    });
+    const a = el.animate(frames, { duration: to.ms ?? 750,   // to.ms: la 13 viaja más rápido (550, 27/11)
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    return () => a.cancel();
+  }, [curve, exiting, exitTo, shrinkTo, original]);
 
   // Cada vez que cambia el score objetivo, la aguja arranca de cero otra vez: es la misma
   // lectura que haría la unidad al terminar la muestra.
   useEffect(() => {
+    if (done) return undefined;
     cancelAnimationFrame(rafRef.current);
     setRevealed(false);
     setDisplay(0);
@@ -54,10 +94,18 @@ export default function ScoreScreen({ score = 48, exiting = false }) {
   const optimal = ANGLES[2];
 
   return (
-    <div className={`${styles.screen} ${exiting ? styles.screenExiting : ''}`}>
+    <div className={`${styles.screen} ${exiting ? styles.screenExiting : ''}`} style={backdrop ? { isolation: 'isolate' } : undefined}>
+      {/* backdrop: un fondo que va detrás de todo el score (las franjas de la 13–15 con "Con el Dehydrated", 26/11) */}
+      {backdrop && <div style={{ position: 'absolute', inset: 0, zIndex: -1 }}>{backdrop}</div>}
       {/* Arco, número y textos viven en el mismo contenedor: al salir se encogen y se apagan
           como una sola pieza, no cada uno por su lado. */}
-      <div className={styles.stage}>
+      {/* original: todo 18 px más arriba, como en el Figma 1122:3291 (Daniel, 26/11) */}
+      <div className={original ? styles.lift : undefined} style={shrinkTo ? {
+        transformOrigin: '640px 441px',
+        transition: settled ? 'none' : 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)',
+        ...(shrunk && { transform: `translate(${shrinkTo.x}px, ${shrinkTo.y - (original ? 18 : 0)}px) scale(${shrinkTo.s})` }),
+      } : undefined}>
+      <div className={styles.stage} style={shrinkTo || keepZone ? { opacity: 1, transform: 'none' } : undefined}>
       <svg className={styles.gauge} width="1280" height="800" viewBox="0 0 1280 800">
         <defs>
           <linearGradient id="rcZone1" x1="390" y1="555" x2="390" y2="266" gradientUnits="userSpaceOnUse">
@@ -98,7 +146,7 @@ export default function ScoreScreen({ score = 48, exiting = false }) {
             cx={CX} cy={CY} r={250}
             fill={`url(#rcGlow-${z.key})`}
             className={styles.glow}
-            style={{ opacity: revealed && zone.key === z.key ? 1 : 0 }}
+            style={{ opacity: revealed && zone.key === z.key && !(keepZone && exiting) ? 1 : 0 }}
           />
         ))}
 
@@ -106,18 +154,21 @@ export default function ScoreScreen({ score = 48, exiting = false }) {
         {ZONES.map((z, i) => {
           const active = zoneIdx === i;
           return (
-            <g key={z.key} style={{ opacity: active ? 1 : 0.32, transition: 'opacity 0.6s ease-out' }}>
+            <g key={z.key} style={keepZone && exiting
+              // todo el arco se apaga (el tramo del rango también); el punto lo recoge ZoneTrace
+              ? { opacity: 0, transition: 'opacity 0.5s ease-out' }
+              : { opacity: active ? 1 : 0.32, transition: 'opacity 0.6s ease-out' }}>
               <path
                 d={roundedZonePath(CX, CY, R, SW, ANGLES[i].a1, ANGLES[i].a2, 8)}
                 fill={`url(#rcZone${i + 1})`}
                 style={{ filter: active ? `drop-shadow(0 0 18px ${z.color}66)` : 'none' }}
               />
               {/* Línea interior blanca: marca cuál es el tramo en el que estás */}
-              {active && (
+              {(original ? i === 2 : active) && (
                 <path
                   d={roundedZonePath(CX, CY, R, 12, ANGLES[i].a1 + 3, ANGLES[i].a2 - 3, 4)}
                   fill="#ffffff"
-                  opacity="0.92"
+                  opacity={original ? 0.55 : 0.92}
                 />
               )}
             </g>
@@ -125,28 +176,38 @@ export default function ScoreScreen({ score = 48, exiting = false }) {
         })}
 
         {/* "OPTIMAL RANGE" sigue la curva del tramo bueno */}
-        <text className={styles.optimalLabel}>
+        <text className={styles.optimalLabel} style={fadeOut}>
           <textPath href="#rcOptimalPath" startOffset="50%" textAnchor="middle">
             OPTIMAL RANGE
           </textPath>
         </text>
 
         {/* Marcador sobre el arco, en la posición exacta del score */}
-        <circle cx={mx} cy={my} r={13} fill="#ffffff" />
-        <circle cx={mx} cy={my} r={20} fill="none" stroke={zone.color} strokeWidth="5" opacity="0.9" />
+        {/* keepZone: el punto lo recoge ZoneTrace en el mismo sitio, al instante */}
+        <g style={keepZone && exiting ? { opacity: 0, transition: 'none' } : undefined}>
+        {original ? (
+          <circle cx={mx} cy={my} r={18} fill={zone.color} stroke="#ffffff" strokeWidth="6" />
+        ) : (
+          <>
+            <circle cx={mx} cy={my} r={13} fill="#ffffff" />
+            <circle cx={mx} cy={my} r={20} fill="none" stroke={zone.color} strokeWidth="5" opacity="0.9" />
+          </>
+        )}
+        </g>
       </svg>
 
-      <div className={`${styles.result} ${revealed ? styles.resultVisible : ''}`}>
+      <div className={`${styles.result} ${revealed ? styles.resultVisible : ''}`} style={fadeOut}>
         <p className={styles.status} style={{ color: zone.color }}>{zone.label}</p>
-        <p className={styles.message}>{getMessageText(score)}</p>
+        <p className={styles.message} style={shrinkTo ? { opacity: shrunk ? 0 : 1, transition: 'opacity 0.3s ease-out' } : undefined}>{getMessageText(score)}</p>
       </div>
       </div>
 
       {/* El número no se apaga con el resto: viaja hasta la esquina donde vive en la
           recomendación, para que se lea como el mismo dato y no como otro nuevo. */}
-      <div className={styles.center} style={exiting ? { color: zone.color } : undefined}>
+      <div ref={numRef} className={`${styles.center} ${original ? styles.baseline : ''}`} style={curve && exiting && !shrinkTo ? { color: zone.color, transition: 'color 0.75s ease-out' } : shrinkTo ? { transform: 'none' } : exiting ? { color: zone.color, ...(exitTo && { transform: `translate(${exitTo.x}px, ${exitTo.y}px) scale(${exitTo.s})` }) } : undefined}>
         <span className={styles.number}>{display}</span>
         <span className={styles.percent}>%</span>
+      </div>
       </div>
     </div>
   );

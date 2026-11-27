@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="120.771" height="91.2796" viewBox="0 0 120.771 91.2796" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Gatorade Lighting 2" opacity="0.3" filter="url(#filter0_f_0_6)">
+<path d="M63.6795 4.51914L112.679 6.01914L98.6795 17.0191H112.679L4.17948 87.0191L48.1795 31.0191H37.1795L63.6795 4.51914Z" stroke-width="3" stroke="#F9BE6B"/>
+</g>
+<defs>
+<filter id="filter0_f_0_6" x="2.38419e-07" y="0" width="120.771" height="91.2796" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.5" result="effect1_foregroundBlur_0_6"/>
+</filter>
+</defs>
+</svg>

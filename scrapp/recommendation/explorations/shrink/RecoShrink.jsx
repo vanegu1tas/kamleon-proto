@@ -1,0 +1,107 @@
+import { useEffect, useState } from 'react';
+import { BOTTLE_ML, getZoneIndex, mlToOz, ZONES } from '../../gauge';
+import botellaFondo from '../../assets/explo5/botella-fondo.png';
+import drops from '../../assets/explo5/drops.png';
+import botella from '../../assets/explo5/botella.png';
+import botellaGlow from '../../assets/explo5/botella-glow.svg';
+import flecha from '../../assets/explo5/flecha-der.svg';
+import placa from '../../assets/explo5/placa.svg';
+import placaOz from '../../assets/explo5/placa-oz.svg';
+import rayo1 from '../../assets/explo5/rayo-1.svg';
+import rayo2 from '../../assets/explo5/rayo-2.svg';
+import ScoreScreen from '../../screens/ScoreScreen';
+import styles from './RecoShrink.module.css';
+
+/**
+ * Exploración 7 · Score encogido (Daniel, 26/11; wireframe 7A): el score entero (arco, número y rango, sin la frase)
+ * se encoge y se queda a la izquierda; a la derecha la botella con la placa y el bloque de texto de la 6.
+ * El score lo pinta ScoreScreen ya llegado (settled) en la misma pose en la que acaba su salida (shrinkTo).
+ */
+// el amarillo del frame (hydration-ranges/dehydrated) es #FFD952; el resto de rangos, el color del gauge
+const RANGE_COLOR = { dehydrated: '#FFD952' };
+// la botella en su caja (264×659): medida en la foto de este frame, la tapa acaba en 66 y la botella en 646; el líquido
+// va de 68 a 646 (los topes de la Exploración 2, 150–636, son de otra foto y dejaban la mitad demasiado abajo)
+const BOTTLE_TOP = 89, LIQ_TOP = 68, LIQ_BOTTOM = 646, BOTTLE_H = 659;
+const LINE_Y = 159.5;   // la línea de la placa en el frame (botella entera)
+// cuánto, al cuarto más cercano: la placa, la frase
+const AMOUNT = {
+  1: { plate: 'Full bottle', hint: 'A full bottle' },
+  0.75: { plate: '¾ bottle', hint: '¾ of a bottle' },
+  0.5: { plate: 'Half bottle', hint: '½ of a bottle' },
+  0.25: { plate: '¼ bottle', hint: '¼ of a bottle' },
+};
+
+export default function RecoShrink({ score = 48, shrinkTo, playerName = 'Carlos', product = 'Gatorlyte' }) {
+  const zone = ZONES[getZoneIndex(score)];
+  const color = RANGE_COLOR[zone.key] ?? zone.color;
+  const ml = Math.min(BOTTLE_ML, zone.drinkMl ?? 0);
+  const fill = Math.round((ml / BOTTLE_ML) * 4) / 4;   // 0, ¼, ½, ¾, 1
+  const amount = AMOUNT[fill];
+  // dónde corta: px desde arriba de la foto; la placa baja hasta ahí (con la botella entera se queda donde el frame)
+  const cut = LIQ_TOP + (LIQ_BOTTOM - LIQ_TOP) * fill;
+  const partial = fill > 0 && fill < 1;
+  const drop = partial ? BOTTLE_TOP + cut - LINE_Y : 0;
+  // la placa sale de abajo de la botella y sube con el gris hasta la marca (Daniel, 26/11)
+  const fromBottom = partial ? BOTTLE_TOP + LIQ_BOTTOM - LINE_Y : 0;
+  // la botella entra a color y el gris sube desde abajo hasta la marca, con la placa encima (como la Exploración 2)
+  const [on, setOn] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setOn(true), 1300); return () => clearTimeout(t); }, []);
+  return (
+    <div className={styles.screen}>
+      {/* el score, encogido a la izquierda */}
+      <div className={styles.score}><ScoreScreen score={score} variant="original" shrinkTo={shrinkTo} settled /></div>
+      {/* la botella y todo lo suyo (fondo, placa, rayo), corrido a la izquierda: botella centrada en x 400 como en la 2 */}
+      <div className={styles.left}>
+      {/* fondo: la botella gigante girada, las gotas y el rayo */}
+      <div className={styles.bigBottleBox}>
+        <div className={styles.bigBottle}><img src={botellaFondo} alt="" /></div>
+      </div>
+      <img className={styles.drops} src={drops} alt="" />
+
+      {/* botella con su brillo */}
+      <img className={styles.glow} src={botellaGlow} alt="" />
+      <div className={styles.bottle}>
+        <img className={styles.bottleDim} src={botella} alt="" />
+        {/* el recorte va en una capa del tamaño de la caja (la imagen es más grande y está desplazada) */}
+        <div className={styles.bottleLit} style={{ clipPath: `inset(0 0 ${BOTTLE_H - (on ? (fill ? cut : 0) : LIQ_BOTTOM)}px 0)` }}>
+          <img src={botella} alt="" />
+        </div>
+      </div>
+
+      {/* placa "HALF BOTTLE · 10oz" con la línea y las flechas: marca hasta dónde tomar */}
+      {amount && <div className={styles.marker} style={{ transform: `translateY(${on ? drop : fromBottom}px)` }}>
+      <img className={`${styles.arrow} ${styles.arrowLeft}`} src={flecha} alt="" />
+      <img className={`${styles.arrow} ${styles.arrowRight}`} src={flecha} alt="" />
+      <span className={styles.line} />
+      <img className={styles.plate} src={placa} alt="" />
+      <img className={styles.plateOz} src={placaOz} alt="" />
+      <p className={styles.fullBottle}>{amount.plate}</p>
+      <p className={styles.oz}><span>{mlToOz(ml)}</span><span className={styles.ozUnit}>oz</span></p>
+      </div>}
+
+      <img className={`${styles.bolt} ${styles.bolt2}`} src={rayo2} alt="" />
+      <img className={`${styles.bolt} ${styles.bolt1}`} src={rayo1} alt="" />
+      </div>
+
+      {/* qué, cuánto, cuándo y por qué (el bloque de la 2) */}
+      <div className={styles.text}>
+        {amount ? (
+          <>
+            <p className={styles.kicker}>{playerName}, drink</p>
+            <h1 className={styles.product}>{product}</h1>
+            <p className={styles.amount}>{mlToOz(ml)} oz <span>· {Math.round(ml)} mL</span></p>
+            <p className={styles.amountHint}>{amount.hint}</p>
+            <p className={styles.when}>in the next 30 min</p>
+            <p className={styles.why}>Rehydrates faster with extra electrolytes.</p>
+          </>
+        ) : (
+          <>
+            <p className={styles.kicker}>{playerName},</p>
+            <h1 className={styles.product}>No drink needed</h1>
+            <p className={styles.why}>You&apos;re above the optimal range. Skip it for now.</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

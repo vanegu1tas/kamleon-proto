@@ -1,0 +1,66 @@
+/* Exploración 2 · Neutra (25/11). Pantalla de 1280×800 en gris oscuro, sin colores de Dallas. */
+.screen {
+  position: relative; width: 1280px; height: 800px; overflow: hidden;
+  background: #121212; color: #FFFFFF; font-family: var(--font-family-primary);
+}
+@keyframes riseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes productIn { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* score: misma caja y escala que la exploración 1 (RecommendationScreen) para que el número llegue al sitio */
+.scoreBox {
+  position: absolute; left: 20px; top: 100px; width: 420px; height: 200px;
+  display: flex; align-items: baseline; justify-content: center; gap: 8px;   /* % en la línea base, como el score */
+  transform: scale(0.32); transform-origin: left top; font-weight: var(--font-weight-medium);
+}
+.scoreNumber { font-size: 200px; line-height: 1; letter-spacing: -4px; }
+.scorePercent { font-size: 64px; line-height: 1; }
+.scoreLabel {
+  position: absolute; left: 176px; top: 141px; font-size: 24px; font-weight: var(--font-weight-medium);
+  text-transform: uppercase; line-height: 1; animation: riseIn 0.4s ease-out 0.15s both;
+}
+
+/* la botella: zona izquierda, centrada en x = 400 */
+.visual {
+  position: absolute; left: 100px; top: 190px; width: 600px; height: 580px;
+  display: flex; align-items: center; justify-content: center;
+  animation: productIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+.bottle { position: relative; flex: none; }
+.bottle { background: #121212; }   /* el mismo gris que la pantalla: la animación de entrada aísla la capa y lighten mezcla con esto */
+/* la foto trae fondo negro: con lighten se funde con el gris de la pantalla */
+.bottle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: lighten; }
+.bottleDim { opacity: 0.22; filter: saturate(0.4); }
+.bottleLit { transition: clip-path 2.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.tick { position: absolute; left: 8%; right: 8%; height: 2px; background: rgba(18, 18, 18, 0.55); }
+
+/* 1 · marca */
+.mark {
+  position: absolute; left: -24px; right: -190px; display: flex; align-items: center; gap: 14px;
+  transform: translateY(-50%); opacity: 0; transition: opacity 0.4s ease 1.6s;
+}
+.markOn { opacity: 1; }
+.markLine { width: calc(100% - 190px + 24px); height: 3px; border-radius: 2px; background: #FFFFFF; box-shadow: 0 1px 6px rgba(0,0,0,.6); flex: none; }
+.markLabel { font-size: 22px; font-weight: var(--font-weight-medium); white-space: nowrap; }
+
+/* 2 · cuartos */
+.quarters { display: flex; align-items: center; gap: 40px; }
+.qBar { display: flex; flex-direction: column; gap: 8px; }
+.qBar i { width: 14px; height: 72px; border-radius: 7px; background: rgba(255, 255, 255, 0.12); transition: background 0.4s ease; }
+.qBar .qOn { background: #FFFFFF; }
+
+/* 3 · arco */
+.ring { position: relative; width: 600px; height: 600px; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; }
+.ringArc { transition: stroke-dasharray 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s; }
+.ringLabel { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 24px; font-weight: var(--font-weight-medium); }
+
+/* texto: qué, cuánto, cuándo */
+.text { position: absolute; left: 760px; top: 250px; width: 440px; }
+.text > * { margin: 0; animation: riseIn 0.55s ease-out both; }
+.kicker { font-size: 28px; color: #9E9E9E; animation-delay: 0.35s !important; }
+.product { margin-top: 8px !important; font-size: 72px; font-weight: var(--font-weight-medium); letter-spacing: -0.02em; line-height: 1.05; animation-delay: 0.45s !important; }
+.amount { margin-top: 36px !important; font-size: 48px; font-weight: var(--font-weight-medium); line-height: 1; animation-delay: 1.4s !important; }
+.amount span { font-size: 28px; color: #9E9E9E; font-weight: 400; }
+.amountHint { margin-top: 10px !important; font-size: 24px; color: #FFFFFF; animation-delay: 1.5s !important; }
+.when { margin-top: 4px !important; font-size: 24px; color: #9E9E9E; animation-delay: 1.6s !important; }
+.why { margin-top: 44px !important; font-size: 20px; color: #9E9E9E; animation-delay: 1.9s !important; }

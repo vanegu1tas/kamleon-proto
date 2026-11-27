@@ -92,6 +92,16 @@
   line-height: 1;
 }
 
+/* score de producción (variant 'original', Figma 1122:3291): el % apoyado en la línea base del número, no centrado */
+.baseline { align-items: baseline; }
+/* y todo 18 px más arriba (el arco empieza en y = 135 y el número centrado en 423, como en el Figma); al salir, el
+   número compensa esos 18 px para llegar al mismo sitio de la esquina */
+.lift { position: absolute; inset: 0; transform: translateY(-18px); }
+/* el número 20 px más arriba (Daniel, 26/11: en todas las exploraciones); al salir compensa esos 20 px para aterrizar
+   en el mismo sitio */
+.lift .center { top: 321px; }
+.screenExiting .lift .center { transform: translate(-410px, -203px) scale(0.32); }
+
 /* Estado y mensaje: aparecen al terminar la animación, no antes. */
 .result {
   position: absolute;

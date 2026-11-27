@@ -45,7 +45,9 @@ export default function TweakPanel({ title, groups }) {
       >
       {groups.map(g => {
         const open = !isClosed(g);
-        const current = g.options.find(o => o.value === g.value);
+        const current = g.control === 'range'
+          ? { label: g.format ? g.format(g.value) : String(g.value) }
+          : g.options.find(o => o.value === g.value);
         return (
           <section key={g.id} className={styles.folder}>
             <button className={styles.folderHead} onClick={() => toggleFolder(g)} aria-expanded={open}>
@@ -54,7 +56,13 @@ export default function TweakPanel({ title, groups }) {
               <span className={styles.folderValue}>{current?.label}</span>
             </button>
             {open && g.control === 'keycaps' && <Keycaps group={g} />}
-            {open && g.control !== 'keycaps' && (
+            {open && g.control === 'range' && (
+              <div className={styles.well}>
+                <input type="range" className={styles.range} min={g.min ?? 0} max={g.max ?? 100} step={g.step ?? 1}
+                  value={g.value} onChange={e => g.onChange(Number(e.target.value))} aria-label={g.label} />
+              </div>
+            )}
+            {open && g.control !== 'keycaps' && g.control !== 'range' && (
               <div className={styles.well}>
                 {g.options.length === 2
                   ? <Segmented group={g} />

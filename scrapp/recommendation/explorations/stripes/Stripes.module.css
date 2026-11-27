@@ -1,0 +1,57 @@
+/* fondo de franjas inclinadas (26/11) */
+@keyframes stripesIn { from { opacity: 0; } }
+@keyframes lineDown { from { transform: scaleY(0); } }
+.stripes { position: absolute; left: 0; top: 0; pointer-events: none; overflow: hidden; animation: stripesIn 1.1s ease-out 1.25s both; }
+.band { fill: #FFFFFF; }   /* la opacidad la pone Stripes.jsx según el ancho */
+/* A · todo el fondo */
+.all {}
+/* B · solo detrás de la botella: las franjas se afinan hasta desaparecer antes del bloque de texto (x 760) */
+.bottle {}
+/* C · rayas finas del color del rango: cada una baja desde arriba, con el destello */
+.thin { animation: none; opacity: 0.22; }
+.thinLine { transform-box: fill-box; transform-origin: top; animation: lineDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* entrada con muelle (26/11): el contenedor no hace fundido; cada franja llega desde la izquierda, se pasa, vuelve y se
+   asienta (oscilaciones que se apagan), escalonadas de izquierda a derecha */
+.springIn { animation: none; }
+@keyframes stripeSpring {
+  /* (26/11) rebote más suave: se pasa poco y vuelve una sola vez */
+  0% { opacity: 0; transform: translateX(-70px); animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1); }
+  55% { opacity: 1; transform: translateX(6px); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  80% { transform: translateX(-1.5px); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  100% { opacity: 1; transform: none; }
+}
+.springIn .band { animation: stripeSpring 1s both; }
+
+/* paralaje (botella en reposo, 26/11): mismo ciclo que la botella (6 s desde 2 s), al revés */
+@keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-6px, 5px); } }
+.drift { animation: drift 6s ease-in-out 2s infinite; }
+
+/* el destello estira las franjas (13 con "Antes de la botella", 26/11): se ensanchan en su sitio y vuelven con un
+   muelle suave (se quedan un poco estrechas, rebotan y se asientan) */
+@keyframes kick {
+  0% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1); }
+  20% { transform: scaleX(var(--ks)); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  50% { transform: scaleX(0.85); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  76% { transform: scaleX(1.05); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  100% { transform: scaleX(1); }
+}
+.kick { transform-box: fill-box; transform-origin: center; animation: kick 1.3s both; }
+
+/* loop (26/11): cada franja avanza un paso (P) y se afina hasta el ancho de la siguiente; lineal y sin fin */
+@keyframes flow { from { transform: none; opacity: 1; } to { transform: translateX(var(--fx)) scaleX(var(--fs)); opacity: var(--fo); } }   /* y se apaga hasta la opacidad de la siguiente */
+.flow { transform-box: fill-box; transform-origin: left center; animation: flow 2.6s linear infinite; }
+
+/* el resplandor entra con las franjas (27/11): antes estaba desde el principio, antes incluso que la botella */
+@keyframes glowIn { from { opacity: 0; } }
+.glowIn { animation: glowIn 1s ease-out both; }
+
+/* entrada sin rebote (la 9, 27/11): cada franja llega desde la izquierda y frena suave en su sitio */
+.slideIn { animation: none; }
+@keyframes stripeSlide { from { opacity: 0; transform: translateX(-70px); } to { opacity: 1; transform: none; } }
+.slideIn .band { animation: stripeSlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* slide + loop (la 9, 27/11): las franjas ya avanzan desde que entran; la entrada es solo su aparición escalonada */
+.slideFlow { animation: none; }
+@keyframes stripeAppear { from { opacity: 0; } }
+.slideFlow .band { animation: stripeAppear 0.7s ease-out both; }

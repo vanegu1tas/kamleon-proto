@@ -1,0 +1,37 @@
+/* botella en reposo (26/11). Arranca después del pulso del destello (acaba en ~1.9 s). */
+
+/* flotar: el grupo .left (que ya va corrido -400 px, o lo que diga --left-x: la 13 va a -456) sube 6 px y gira -0.4° alrededor del centro de la botella */
+@keyframes idleFloat {
+  0%, 100% { transform: translateX(var(--left-x, -400px)) translateY(0) rotate(0deg); }
+  50% { transform: translateX(var(--left-x, -400px)) translateY(-6px) rotate(-0.4deg); }
+}
+.float { transform-origin: 853px 419px; animation: idleFloat 5s ease-in-out 2s infinite; }
+
+/* brillo: una franja de luz inclinada (12°, como las franjas) cruza de izquierda a derecha; luego 3.5 s de pausa */
+.sheen { position: absolute; left: 721px; top: 89px; width: 264px; height: 659px; overflow: hidden; pointer-events: none; }
+@keyframes sheenPass {
+  0% { transform: translateX(-260px) skewX(-12deg); }
+  22%, 100% { transform: translateX(300px) skewX(-12deg); }
+}
+.sheenBand {
+  position: absolute; top: -40px; bottom: -40px; left: 0; width: 120px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5) 42%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.5) 58%, transparent);
+  mix-blend-mode: screen;
+  transform: translateX(-260px) skewX(-12deg);
+  animation: sheenPass 4.5s cubic-bezier(0.45, 0, 0.3, 1) 2.6s infinite;
+}
+
+/* paralaje: la botella se desliza en diagonal (sin girar) y las franjas van al revés (Stripes .drift) */
+@keyframes idleParallax {
+  0%, 100% { transform: translateX(var(--left-x, -400px)) translate(0, 0); }
+  50% { transform: translateX(var(--left-x, -400px)) translate(5px, -7px); }
+}
+.parallax { animation: idleParallax 6s ease-in-out 2s infinite; }
+
+/* el halo respira: otra copia del brillo (misma caja que .glow) que crece un poco y se enciende y se apaga */
+@keyframes glowBreath {
+  0%, 100% { opacity: 0; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.06); }
+}
+.glowBreath { position: absolute; left: 680px; top: 55px; width: 347px; height: 708px; pointer-events: none; transform-origin: 50% 50%;
+  opacity: 0; animation: glowBreath 4s ease-in-out 2s infinite; }

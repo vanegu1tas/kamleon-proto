@@ -8,8 +8,9 @@ import styles from './ItemMenu.module.css';
  *
  * Cada fila lleva un LED que hace de radio button: todos tienen su punto y solo se enciende el de
  * la exploración que se está viendo (el mismo LED de las teclas).
+ * onSelect (26/11, Recommendation Engine): fuera del microsite, elegir sin navegar (onSelect(id) en vez del enlace).
  */
-export default function ItemMenu({ entry, item }) {
+export default function ItemMenu({ entry, item, onSelect }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -46,7 +47,7 @@ export default function ItemMenu({ entry, item }) {
               <a
                 key={i.id}
                 href={`#/${entry.id}/${i.id}`}
-                onClick={() => setOpen(false)}
+                onClick={e => { if (onSelect) { e.preventDefault(); onSelect(i.id); } setOpen(false); }}
                 className={`${styles.row} ${active ? styles.rowActive : ''}`}
                 aria-current={active ? 'page' : undefined}
               >
