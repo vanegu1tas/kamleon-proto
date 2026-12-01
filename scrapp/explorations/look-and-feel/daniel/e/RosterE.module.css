@@ -87,12 +87,15 @@
   gap: 12px;
 }
 .floatCard {
-  background: var(--e-panel);
+  background: var(--e-panel); backdrop-filter: var(--e-blur-dark); -webkit-backdrop-filter: var(--e-blur-dark);
   border-radius: 16px;
   box-shadow: inset 0 0 0 1px var(--e-border);
   grid-template-columns: 52px 1fr;
   padding: 0 14px;
 }
+/* material velo (Daniel, 26/11): sobre el negro, el panel oscuro se veía plano; el velo claro del moodboard (Leo
+   Hartmann) se lee como material aunque no haya puntos detrás */
+.floatCard.veilCard { background: var(--e-surface); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light); border-radius: 18px; }
 .floatCard .photo { width: 52px; height: 52px; font-size: 17px; }
 .floatCard .name { font-size: 17px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; }  /* Lewis-Skelly en dos líneas */
 
@@ -135,4 +138,45 @@
 .circle .number { font-size: 15px; letter-spacing: 0.08em; line-height: 1; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9); }
 .circle.picked, .circle.picked:active { box-shadow: none !important; }
 .circle.picked .photo { box-shadow: 0 0 0 3px var(--e-text), 0 8px 24px rgba(0, 0, 0, 0.5); }
-.circle.qrCard .photo { background: var(--e-panel); box-shadow: inset 0 0 0 1px var(--e-border); }
+.circle.qrCard .photo { background: var(--e-panel); backdrop-filter: var(--e-blur-dark); -webkit-backdrop-filter: var(--e-blur-dark); box-shadow: inset 0 0 0 1px var(--e-border); }
+
+/* Tarjeta "Dorsal" = la de la B (Daniel, 24/11): dorsal grande en negrita arriba a la izquierda, foto pequeña arriba
+   a la derecha y el nombre debajo en mayúsculas espaciadas. "Anterior" = foto, nombre y dorsal en fila. */
+.dorsal .player {
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  grid-template-areas: "num photo" "name name";
+  align-items: stretch;
+  align-content: space-between;
+  column-gap: 12px;
+  row-gap: 6px;
+  padding: 14px 16px 14px 18px;
+}
+.dorsal .number {
+  grid-area: num;
+  align-self: start;
+  margin: -4px 0 0;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--e-text);
+}
+.dorsal .photo { grid-area: photo; grid-row: auto; width: 44px; height: 44px; font-size: 15px; }
+.dorsal .name {
+  grid-area: name;
+  align-self: end;
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--e-text-2);
+}
+.dorsal .qrCard .photo { grid-area: num; justify-self: start; width: auto; height: auto; background: none; }
+.dorsal .qrCard .number { display: none; }
+.side .grid.dorsal { grid-auto-rows: 104px; }

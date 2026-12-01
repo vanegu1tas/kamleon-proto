@@ -6,7 +6,8 @@ import base from './C.module.css';
  * .screen), tarjetas de vidrio (o relleno) y la cabecera con el escudo del club y KAMLEON®. El color del halo
  * llega como variable CSS (--c-halo) desde DirectionC.
  */
-export default function ScreenC({ cards, club, header = true, back = false, headerRight = null, className = '', onClick, children }) {
+// swapHeader (Home 2, 25/11): KAMLEON® grande arriba a la izquierda y el escudo del club pasa a la derecha
+export default function ScreenC({ hideWordmark = false, swapHeader = false, cards, club, header = true, back = false, headerRight = null, className = '', onClick, children }) {
   const cls = [base.screen, cards === 'fill' ? base.cardsFill : '', className].join(' ');
   return (
     <div className={cls} onClick={onClick}>
@@ -21,11 +22,15 @@ export default function ScreenC({ cards, club, header = true, back = false, head
                 </svg>
               </button>
             )}
-            <img className={base.clubLogo} src={club.logo} alt={club.label} />
+            {swapHeader
+              ? <LogoKamleon width={150} height={28} color="var(--c-text)" />
+              : <img className={base.clubLogo} src={club.logo} alt={club.label} />}
           </div>
           <div className={base.headerRight}>
             {headerRight}
-            <LogoKamleon width={120} height={22} color="#A39E97" />
+            {swapHeader
+              ? <img className={base.clubLogo} src={club.logo} alt={club.label} />
+              : !hideWordmark && <LogoKamleon width={120} height={22} color="#A39E97" />}
           </div>
         </header>
       )}

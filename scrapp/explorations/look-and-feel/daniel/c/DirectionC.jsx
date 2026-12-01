@@ -2,20 +2,27 @@ import { useState } from 'react';
 import { BARE } from '../../../../components/DeviceFrame';
 import TweakPanel from '../../../../components/TweakPanel';
 import ScreenTabs from '../../../../components/ScreenTabs';
-import CompareToday from '../../../../components/CompareToday';
+import CompareToday, { useCompareToday } from '../../../../components/CompareToday';
 import ScoreC from './ScoreC';
 import PinC from './PinC';
 import HomeC from './HomeC';
 import RosterC from './RosterC';
 import WizardC from './WizardC';
 import { CLUBS } from './clubs';
+import MoodboardView, { RAW } from '../../../../components/Moodboard';
+import MoodboardC from './MoodboardC';
+import { darken } from './darken';
+import ViewSwitch from '../../../../components/ViewSwitch';
+import { deckFor } from '../moodboards';
+
+// Switch abajo: Moodboard | Pantallas clave, como en la A y la E (Daniel, 24/11); al entrar, siempre el moodboard.
+const VIEWS = [{ value: 'moodboard', label: 'Moodboard' }, { value: 'screens', label: 'Pantallas clave' }];
 
 /**
  * Dirección C · Calma (17/11). Ficha en docs/scrapp/look-and-feel.md. Mismo esqueleto que la A (pantallas,
  * pestañas, engranaje por pantalla) con su juego de estilos (C.module.css). Elegir jugador cambia de estructura:
  * plantilla con fotos o "What's your number?" para comparar. El Score entra con el gauge fino.
  */
-const SCREEN_KEY = 'look-and-feel:c:screen';
 const SCREENS = [
   { value: 'home', label: 'Home' },
   { value: 'roster', label: 'Elegir jugador' },
@@ -40,14 +47,24 @@ const TONE_VARS = {
   green: { '--c-tone-bg': '#0D1312', '--c-tone-text-3': '#5C6B69', '--c-tone-text-2': '#93A3A0', '--c-tone-text': '#F0F6F5', '--c-tone-primary': '#EAF6F4' },
 };
 const SCORE_HALO = '#262626';
+// Oscurecer grises (Daniel, 24/11): slider del engranaje → darken.js (también lo usa el moodboard).
+const DARK_KEY = 'look-and-feel:c:dark';
 const SCORE_BG = '#111111';
 const CLUB_OPTS = Object.entries(CLUBS).map(([value, c]) => ({ value, label: c.label }));
 
-export default function DirectionC() {
-  const [screen, setScreenState] = useState(() => { try { return localStorage.getItem(SCREEN_KEY) || 'home'; } catch { return 'home'; } });
-  const [cmp, setCmp] = useState(false);   // Comparar con hoy (CompareToday)
-  const setScreen = v => { setScreenState(v); try { localStorage.setItem(SCREEN_KEY, v); } catch { /* solo comodidad */ } };
+export default function DirectionC({ present = null } = {}) {
+  const [view, setView] = useState('moodboard');
+  const [screen, setScreen] = useState(present && present !== 'moodboard' ? present : 'home');
+  const [homeLayout, setHomeLayout] = useState('split');   // Homes nuevas (25/11): por defecto la 2 (Daniel); 'actual' = la de siempre
+  const [homeButtons, setHomeButtons] = useState('surface');   // 4B: botones en superficie o en blanco (25/11)
+  const [homeFx, setHomeFx] = useState('water');   // Home: efecto de fondo (25/11): agua lenta por defecto (Daniel); 'dots' = puntos turquesa
+  const [splitLogo, setSplitLogo] = useState('swap');   // Home 2: dónde va KAMLEON® (25/11; Daniel eligió arriba a la izquierda)
+  const [cmp, setCmp] = useCompareToday();   // Comparar con hoy (CompareToday)
   const [halo, setHalo] = useState('sage');
+  // % de oscurecido de los grises. Se recuerda en este navegador hasta que se cambie (Daniel, 24/11: no debe volver a 0
+  // al cambiar de moodboard, entrar en pantalla completa o recargar)
+  const [dark, setDarkState] = useState(() => { try { return Number(localStorage.getItem(DARK_KEY)) || 0; } catch { return 0; } });
+  const setDark = v => { setDarkState(v); try { localStorage.setItem(DARK_KEY, String(v)); } catch { /* solo comodidad */ } };
   const [tone, setTone] = useState('warm');
   const [clubKey, setClubKey] = useState('arsenal');
   const [cards, setCards] = useState('glass');
@@ -58,13 +75,17 @@ export default function DirectionC() {
   const [scroll, setScroll] = useState('fade');
   const [gauge, setGauge] = useState('fino');
   const [compare, setCompare] = useState('sample');
-  const [behind, setBehind] = useState('dots');
+  const [behind, setBehind] = useState('soft');   // glow suave por defecto (Daniel, 24/11)
   const [result, setResult] = useState('ok');
 
   const club = CLUBS[clubKey];
   const common = { clubKey, club };
   const cardsGroup = { id: 'cards', label: 'Tarjetas', value: cards, onChange: setCards, options: CARDS };
   const screenGroups = {
+    home: [{ id: 'homeFx', label: 'Efecto', value: homeFx, onChange: setHomeFx, options: [{ value: 'dots', label: 'Puntos turquesa' }, { value: 'water', label: 'Agua lenta' }, { value: 'none', label: 'Ninguno' }] },
+      { id: 'homeLayout', label: 'Distribución', value: homeLayout, onChange: setHomeLayout, options: [{ value: 'actual', label: 'Actual' }, { value: 'marca', label: '1 · Marca arriba' }, { value: 'split', label: '2 · Marca a la izquierda' }, { value: 'barra', label: '4 · Barra para guardar' }, { value: 'guardar', label: '4B · Guardar como titular' }] },
+      ...(homeLayout === 'split' ? [{ id: 'splitLogo', label: 'Logo Kamleon', value: splitLogo, onChange: setSplitLogo, options: [{ value: 'corner', label: 'Esquina (como la actual)' }, { value: 'title', label: 'Encima del título' }, { value: 'swap', label: 'Arriba izquierda · escudo a la derecha' }] }] : []),
+      ...(homeLayout === 'guardar' ? [{ id: 'homeButtons', label: 'Botones', value: homeButtons, onChange: setHomeButtons, options: [{ value: 'surface', label: 'Superficie' }, { value: 'white', label: 'Blanco' }] }] : [])],
     roster: [
       { id: 'rosterMode', label: 'Modo', value: rosterMode, onChange: setRosterMode, options: [{ value: 'grid', label: 'Plantilla' }, { value: 'number', label: 'Dorsal' }] },
       { id: 'find', label: 'Buscar por número', value: find, onChange: setFind, options: [{ value: 'bar', label: 'Botón abajo' }, { value: 'search', label: 'Buscador arriba' }] },
@@ -85,24 +106,45 @@ export default function DirectionC() {
   const commonGroups = [
     { id: 'tone', label: 'Fondo y textos', value: tone, onChange: setTone, options: TONES, defaultClosed: true },
     { id: 'halo', label: 'Halo', value: halo, onChange: setHalo, options: HALOS, defaultClosed: true },
+    { id: 'dark', label: 'Grises · más oscuros', control: 'range', value: dark, onChange: setDark, min: 0, max: 50, step: 5, format: v => `${v} %` },
     { id: 'club', label: 'Club', value: clubKey, onChange: setClubKey, options: CLUB_OPTS, defaultClosed: true },
   ];
   const groups = [...(screenGroups[screen] ?? []), ...commonGroups.filter(g => !(screen === 'score' && g.id === 'halo'))];
   const screenLabel = SCREENS.find(s => s.value === screen)?.label;
-  const haloColor = screen === 'score' ? SCORE_HALO : (halo === 'club' ? club.color : HALO_COLOR[halo]);
+  const k = dark / 100;
+  const haloColor = darken(screen === 'score' ? SCORE_HALO : (halo === 'club' ? club.color : HALO_COLOR[halo]), k);
+  const toneVars = { ...TONE_VARS[tone], '--c-tone-bg': darken(TONE_VARS[tone]['--c-tone-bg'] ?? '#121110', k) };
+
+  // present (Presentación, 25/11): solo la lámina o la pantalla, sin pestañas ni engranaje, con los valores por defecto
+  if (present === 'moodboard') return <MoodboardC dark={k} />;
+  if (present) return (
+    <div style={{ '--c-halo': haloColor, ...toneVars, display: 'contents' }}>
+      {present === 'home' && <HomeC {...common} layout={homeLayout} buttons={homeButtons} effect={homeFx} splitLogo={splitLogo} />}
+      {present === 'pin' && <PinC {...common} continueMode="auto" result={result} hold />}
+      {present === 'score' && <div style={{ '--c-bg-override': darken(SCORE_BG, k), display: 'contents' }}><ScoreC {...common} gauge={gauge} compare={compare} behind={behind} /></div>}
+    </div>
+  );
+
+  const viewSwitch = !BARE && !RAW && <ViewSwitch value={view} onChange={setView} options={VIEWS} />;
+  if (view === 'moodboard') return (
+    <>
+      <MoodboardView bg={darken('#121110', dark / 100)} deck={deckFor('c')}><MoodboardC dark={dark / 100} /></MoodboardView>
+      {viewSwitch}
+    </>
+  );
 
   return (
     <>
       <CompareToday on={cmp} screen={screen} label="C · Calma">
-        <div style={{ '--c-halo': haloColor, ...TONE_VARS[tone], display: 'contents' }}>
-          {screen === 'home' && <HomeC {...common} />}
+        <div style={{ '--c-halo': haloColor, ...toneVars, display: 'contents' }}>
+          {screen === 'home' && <HomeC {...common} layout={homeLayout} buttons={homeButtons} effect={homeFx} splitLogo={splitLogo} />}
           {screen === 'roster' && <RosterC {...common} cards={cards} mode={rosterMode} perPage={perPage} find={find} />}
           {screen === 'pin' && <PinC {...common} continueMode="auto" result={result} /* C: siempre automático (Daniel, 17/11) */ />}
-          {screen === 'score' && <div style={{ '--c-bg-override': SCORE_BG, display: 'contents' }}><ScoreC {...common} gauge={gauge} compare={compare} behind={behind} /></div>}
+          {screen === 'score' && <div style={{ '--c-bg-override': darken(SCORE_BG, k), display: 'contents' }}><ScoreC {...common} gauge={gauge} compare={compare} behind={behind} /></div>}
           {screen === 'wizard' && <WizardC {...common} cards={cards} networks={networks} scroll={scroll} />}
         </div>
       </CompareToday>
-      {!BARE && <ScreenTabs value={screen} onChange={setScreen} options={SCREENS} comparing={cmp} onCompare={() => setCmp(v => !v)} />}
+      {!BARE && <ScreenTabs value={screen} onChange={setScreen} options={SCREENS} comparing={cmp} onCompare={() => setCmp(v => !v)} onClose={() => setView('moodboard')} />}
       <TweakPanel title={`C · ${screenLabel}`} groups={groups} />
     </>
   );

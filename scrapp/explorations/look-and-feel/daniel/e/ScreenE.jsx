@@ -6,12 +6,13 @@ import base from './E.module.css';
  * Marco común de las pantallas de la E: el escenario detrás (Stage: agua de semitono), la
  * cabecera con volver (opcional), el escudo y KAMLEON®, y encima el contenido de cada pantalla.
  */
-export default function ScreenE({ panels = 'none', water, motion = 'slow', stagePosition = 'center', neutral = false, logoBottom = false, cards, club, header = true, back = false, className = '', onClick, children }) {
-  const cls = [base.screen, cards === 'fill' ? base.cardsFill : '', className].join(' ');
+export default function ScreenE({ blur = 'all', bgTone = 'black', background = null, logo = null, hideWordmark = false, hideClub = false, panels = 'none', water, motion = 'slow', stagePosition = 'center', neutral = false, logoBottom = false, cards, club, header = true, back = false, className = '', onClick, children }) {
+  const cls = [base.screen, bgTone === 'webapp' ? base.webappBg : '', cards === 'fill' ? base.cardsFill : '', className].join(' ');
   return (
     // panels 'none' (Daniel, 17/11): sin cajas grandes; lo negro translúcido solo en las piezas que se tocan (E.module.css)
-    <div className={cls} onClick={onClick} data-panels={panels}>
-      <Stage water={{ ...water, center: stagePosition === 'left' ? [0.3, 0.5] : [0.5, 0.5] }} motion={motion} neutral={neutral} />
+    <div className={cls} onClick={onClick} data-panels={panels} data-blur={blur}>
+      {/* background: otro fondo en lugar del Stage (Home 'wave': la ola 3D del moodboard, 24/11) */}
+      {background ?? <Stage water={{ ...water, center: stagePosition === 'left' ? [0.3, 0.5] : [0.5, 0.5] }} motion={motion} neutral={neutral} logo={logo} />}
       {header && (
         <header className={base.header}>
           <div className={base.headerLeft}>
@@ -22,9 +23,9 @@ export default function ScreenE({ panels = 'none', water, motion = 'slow', stage
                 </svg>
               </button>
             )}
-            <img className={base.clubLogo} src={club.logo} alt={club.label} />
+            {!hideClub && <img className={base.clubLogo} src={club.logo} alt={club.label} />}
           </div>
-          {!logoBottom && <LogoKamleon width={120} height={22} color="#9A9A9A" />}
+          {!logoBottom && !hideWordmark && <LogoKamleon width={120} height={22} color="#9A9A9A" />}
         </header>
       )}
       {/* con un panel lateral a la derecha, KAMLEON® baja a la esquina de abajo a la izquierda */}

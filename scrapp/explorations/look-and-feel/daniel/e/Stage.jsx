@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { DOT_PATHS } from '../../../../components/LogoDots';
 import styles from './Stage.module.css';
 
 /**
@@ -8,11 +9,13 @@ import styles from './Stage.module.css';
  * Forma (Daniel, 17/11): 'wave' = ola abajo · 'sphere' = esfera que se esparce desde el centro (como una gota).
  * Ajustes (engranaje): height (altura del agua, o tamaño de la esfera), strength (intensidad), speed (velocidad), motion 'still' (quieta).
  * dim → más apagado (PIN) · neutral → gris (Score). Resolución completa: los puntos son de 2–3 px.
+ * logo (Home de marca, Daniel 20/11): {cx, cy, d} en px de pantalla. Los puntos del agua forman el mandala de Kamleon
+ * (salen del agua en desorden, 0,4–3 s), y de él salen anillos hacia fuera; la ola de abajo sigue, más baja.
  */
-export default function Stage({ neutral = false, dim = false, motion = 'slow', water = {} }) {
+export default function Stage({ neutral = false, dim = false, motion = 'slow', water = {}, logo = null }) {
   return (
     <div className={styles.stage} aria-hidden="true">
-      <Shader neutral={neutral} dim={dim} still={motion === 'still'} {...WATER_PRESETS(water)} />
+      <Shader neutral={neutral} dim={dim} still={motion === 'still'} logo={logo} {...WATER_PRESETS(water)} />
     </div>
   );
 }
@@ -20,7 +23,7 @@ export default function Stage({ neutral = false, dim = false, motion = 'slow', w
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const COMMON = `
 precision mediump float;
-uniform vec2 res; uniform float t; uniform float gain; uniform float neutral; uniform float u_h; uniform float u_s; uniform float u_shape; uniform vec2 u_c; uniform vec3 u_tint; uniform float u_useTint;
+uniform vec2 res; uniform float t; uniform float gain; uniform float neutral; uniform float u_h; uniform float u_s; uniform float u_shape; uniform vec2 u_c; uniform vec3 u_tint; uniform float u_useTint; uniform sampler2D u_logo; uniform float u_useLogo; uniform vec2 u_lc; uniform float u_lr; uniform float u_lk;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -57,19 +60,36 @@ void main(){
   }
   float shimmer = fbm(uv*vec2(7.0, 4.0) + vec2(t*0.22, -t*0.08));   // destellos que viajan
   light *= 0.55 + 0.45*shimmer;
-  float cell = 8.0;
+  float logoMix = 0.0;
+  if (u_useLogo > 0.5) {
+    // mandala de agua: la máscara del logo; cada zona aparece cuando el ruido la "alcanza" (sale del agua en desorden)
+    float m = texture2D(u_logo, gl_FragCoord.xy / res).r;
+    float nz = fbm(gl_FragCoord.xy / 40.0);
+    float form = smoothstep(nz - 0.15, nz, (t - 0.4) / 2.6);
+    float d = length(gl_FragCoord.xy - u_lc) / u_lr;
+    float rings = (0.5 + 0.5*sin(d*9.0 - t*1.4)) * smoothstep(1.0, 1.15, d) * smoothstep(3.2, 1.2, d) * 0.45;
+    float pulse = 0.85 + 0.15*sin(t*0.8);
+    float logoLight = m * form * pulse + rings * smoothstep(1.2, 2.6, t);
+    logoMix = m * form * min(pulse, 1.0);
+    light = max(light, logoLight);
+  }
+  // dentro del mandala la rejilla es más fina (4,5 px en vez de 8) para que los puntitos sean pequeños y el logo se
+  // dibuje con más detalle (Daniel, 20/11: se veían muy grandes)
+  float cell = logoMix > 0.02 ? 4.5 : 8.0;
   vec2 g = gl_FragCoord.xy / cell;
   g.x += 0.5 * mod(floor(g.y), 2.0);
   vec2 f = fract(g) - 0.5;
-  float r = 0.40 * light;
+  float r = (logoMix > 0.02 ? 0.34 : 0.40) * light;
   float dotm = smoothstep(r, r - 0.12, length(f));
   vec3 water = mix(vec3(0.07, 0.30, 0.55), vec3(0.18, 0.84, 0.80), smoothstep(0.0, 1.0, uv.x + 0.3*sin(t*0.15)));
   if (u_useTint > 0.5) water = u_tint;                         // Score: el color de la zona
+  water = mix(water, vec3(0.18, 0.84, 0.80), logoMix);         // el mandala en el turquesa de Kamleon (#2FD5CB)
   vec3 col = (water * (0.02 + 0.10*light*light) + water * dotm * (0.14 + 0.32*light)) * u_s;
+  col *= 1.0 + u_lk*logoMix;                                   // el mandala brilla más que el agua
   gl_FragColor = vec4(grey(col) * gain, 1.0);
 }`;
 
-function Shader({ neutral, dim, still, h, k, v, shape, c: center, tint }) {
+function Shader({ neutral, dim, still, h, k, v, shape, c: center, tint, logo }) {
   const ref = useRef(null);
   useEffect(() => {
     const c = ref.current;
@@ -94,6 +114,30 @@ function Shader({ neutral, dim, still, h, k, v, shape, c: center, tint }) {
     gl.uniform2f(u('u_c'), center[0], center[1]);
     gl.uniform1f(u('u_useTint'), tint ? 1 : 0);
     if (tint) gl.uniform3f(u('u_tint'), ...tint);
+    gl.uniform1f(u('u_useLogo'), logo ? 1 : 0);
+    if (logo) {
+      // máscara del mandala: los puntos del logo pintados en un canvas del tamaño de la pantalla (un poco difuminados
+      // para que el semitono los dibuje redondos)
+      const m = document.createElement('canvas'); m.width = c.width; m.height = c.height;
+      const x = m.getContext('2d');
+      x.fillStyle = '#000'; x.fillRect(0, 0, m.width, m.height);
+      x.filter = 'blur(2px)';
+      const sc = logo.d / 600;
+      x.setTransform(sc, 0, 0, sc, logo.cx - logo.d / 2, logo.cy - logo.d / 2);
+      x.fillStyle = '#fff';
+      DOT_PATHS.forEach(d => x.fill(new Path2D(d)));
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(u('u_logo'), 0);
+      gl.uniform2f(u('u_lc'), logo.cx, c.height - logo.cy);
+      gl.uniform1f(u('u_lr'), logo.d / 2);
+      gl.uniform1f(u('u_lk'), logo.k ?? 1.3);   // brillo extra del mandala (más bajo si va detrás del texto)
+    }
     let raf; const t0 = performance.now();
     const draw = now => {
       // la velocidad escala el tiempo del agua; la subida del principio va siempre a su ritmo (1,8 s)
@@ -104,6 +148,6 @@ function Shader({ neutral, dim, still, h, k, v, shape, c: center, tint }) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [neutral, dim, still, h, k, v, shape, center[0], center[1], tint?.join()]);
+  }, [neutral, dim, still, h, k, v, shape, center[0], center[1], tint?.join(), logo ? `${logo.cx},${logo.cy},${logo.d},${logo.k}` : '']);
   return <canvas ref={ref} className={styles.shader} width="1280" height="800" />;
 }

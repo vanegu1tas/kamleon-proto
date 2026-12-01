@@ -1,0 +1,52 @@
+/* Andamiaje de escritorio: tamaños fijos */
+.view {
+  position: fixed;
+  inset: 0;
+  background: #0a0a0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 90px;
+  box-sizing: border-box;
+}
+.pane { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.caption {
+  align-self: flex-start;
+  font-family: var(--font-family-primary);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.7);
+}
+.window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+/* icono de pantalla completa: dentro de la lámina, arriba a la derecha, solo al pasar el ratón */
+.fullBtn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+}
+.window:hover .fullBtn { opacity: 1; }
+.fullBtn:hover { background: rgba(0, 0, 0, 0.7); color: #fff; }
+/* modo presentación: la lámina sola, centrada sobre negro */
+/* .view es fixed (su propio contexto de apilado): en pantalla completa sube por encima del resto del microsite */
+.viewFull { z-index: 2147483000; }
+/* (la pantalla completa es la del documento: la lámina se fija encima de todo el microsite) */
+.full { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; background: #000; }

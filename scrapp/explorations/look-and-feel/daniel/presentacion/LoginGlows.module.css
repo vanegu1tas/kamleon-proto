@@ -1,0 +1,28 @@
+.glows { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; overflow: hidden; transform-origin: 0 0; pointer-events: none; }
+
+/* las manchas del login (LoginBackground de la webapp) × 4/3: 1200×1830 → 1600×2440, blur 200 → 267 */
+.blob {
+  position: absolute; left: -1920px; top: -1920px; width: 1600px; height: 2440px;
+  background: radial-gradient(50% 50%, #2FD5CB 0, rgba(47, 213, 203, 0.5) 100%);
+  filter: blur(267px);
+  opacity: 0;
+  animation: cross 21s linear infinite;
+  will-change: transform, opacity;
+}
+/* desfase entre las dos como en el login (16,5 s ≡ 4,5 s por delante) y arrancando ya a mitad de camino, para que la
+   lámina no empiece vacía */
+.blob1 { animation-delay: -2.5s; }
+.blob2 { animation-delay: -7s; }
+
+@keyframes cross {
+  0%     { transform: translate3d(-192px, -120px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 0.08; }
+  11.9%  { transform: translate3d(602.7px, 400.3px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 1; }
+  28.57% { transform: translate3d(1229.6px, 782.8px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 1; }
+  45.23% { transform: translate3d(1762.6px, 1093.7px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 1; }
+  69.04% { transform: translate3d(2169.2px, 2017.8px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 1; }
+  78.57% { transform: translate3d(2137.3px, 2260.1px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 0.9; }
+  95.23% { transform: translate3d(2682.6px, 2664.5px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 0.2; }
+  100%   { transform: translate3d(3072px, 3000px, 0) matrix(-0.54, -0.84, 0.94, -0.33, 0, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { .blob { animation-play-state: paused; } }

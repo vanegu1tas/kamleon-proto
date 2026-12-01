@@ -1,0 +1,52 @@
+/* Presentación del Look & feel (25/11). Fuera de pantalla completa deja sitio a los controles del hub (arriba a la
+   izquierda y las flechas de abajo); a pantalla completa tapa todo. */
+.stage {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  background: #0B0F14;
+  cursor: pointer;
+  user-select: none;
+}
+.full { z-index: 2147483000; }
+
+.row { display: flex; align-items: flex-end; }
+.pane { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.caption {
+  height: 36px; display: flex; align-items: flex-start;
+  font-family: var(--font-family-primary); font-size: 14px; color: rgba(255, 255, 255, 0.55);
+}
+.window { position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.windowFull { border-radius: 0; box-shadow: none; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+/* dirección · lámina, arriba en el centro; y los botones, arriba a la derecha: salen al mover el ratón */
+.meta, .ctl { position: fixed; top: 20px; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+.on { opacity: 1; pointer-events: auto; }
+.meta {
+  left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px;
+  background: rgba(12, 16, 22, 0.7); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.10);
+  font-family: var(--font-family-primary); font-size: 13px; color: rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+}
+.sep { color: rgba(255, 255, 255, 0.35); }
+.count { margin-left: 6px; color: rgba(255, 255, 255, 0.45); font-variant-numeric: tabular-nums; }
+.ctl { right: 24px; display: flex; gap: 8px; cursor: default; }
+.btn {
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(12, 16, 22, 0.7); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.85); cursor: pointer;
+}
+.btn:hover { background: rgba(40, 46, 54, 0.9); }
+.btnOn { background: #fff; color: #000; }
+.btnOn:hover { background: #fff; }
+
+/* en la pantalla de hoy, sin los botones de simular (andamiaje del prototipo, SimulateButton) */
+.stage button:has(> [class*="_tag_"]) { display: none !important; }
+
+/* pantalla dentro del marco del dispositivo (como DeviceFrame): la pantalla detrás, el marco encima */
+.device { position: relative; }
+.hole { position: absolute; overflow: hidden; }
+.deviceImg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

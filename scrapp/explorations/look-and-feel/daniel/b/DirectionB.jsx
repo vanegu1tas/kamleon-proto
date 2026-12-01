@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BARE } from '../../../../components/DeviceFrame';
 import TweakPanel from '../../../../components/TweakPanel';
 import ScreenTabs from '../../../../components/ScreenTabs';
-import CompareToday from '../../../../components/CompareToday';
+import CompareToday, { useCompareToday } from '../../../../components/CompareToday';
 import ScoreB from './ScoreB';
 import PinB from './PinB';
 import HomeB from './HomeB';
@@ -29,7 +29,7 @@ const CLUB_OPTS = Object.entries(CLUBS).map(([value, c]) => ({ value, label: c.l
 
 export default function DirectionB() {
   const [screen, setScreenState] = useState(() => { try { return localStorage.getItem(SCREEN_KEY) || 'home'; } catch { return 'home'; } });
-  const [cmp, setCmp] = useState(false);   // Comparar con hoy (CompareToday)
+  const [cmp, setCmp] = useCompareToday();   // Comparar con hoy (CompareToday)
   const setScreen = v => { setScreenState(v); try { localStorage.setItem(SCREEN_KEY, v); } catch { /* solo comodidad */ } };
   const [clubKey, setClubKey] = useState('arsenal');
   const [cards, setCards] = useState('tone');

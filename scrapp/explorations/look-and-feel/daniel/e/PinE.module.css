@@ -17,7 +17,7 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: top;
-  background: var(--e-surface);
+  background: var(--e-surface); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light);
   box-shadow: 0 0 0 1px var(--e-border);
   display: grid;
   place-items: center;
@@ -46,7 +46,7 @@
   width: 56px;
   height: 64px;
   border-radius: 18px;
-  background: var(--e-glass);
+  background: var(--e-glass); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light);
   box-shadow: var(--e-glass-edge);
   display: grid;
   place-items: center;
@@ -96,7 +96,7 @@
 .key {
   border: 0;
   border-radius: 18px;
-  background: var(--e-glass);
+  background: var(--e-glass); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light);
   box-shadow: var(--e-glass-edge);
   color: var(--e-text);
   font: inherit;
@@ -108,7 +108,7 @@
   cursor: pointer;
   transition: background var(--e-dur) var(--e-ease), transform var(--e-dur) var(--e-ease);
 }
-.key:active { background: linear-gradient(var(--e-surface-active), var(--e-surface-active)), var(--e-glass); transform: scale(0.97); transition-duration: 0.1s; }
+.key:active { background: linear-gradient(var(--e-surface-active), var(--e-surface-active)), var(--e-glass); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light); transform: scale(0.97); transition-duration: 0.1s; }
 
 .primary {
   height: 64px;
@@ -123,7 +123,7 @@
   transition: background var(--e-dur) var(--e-ease), color var(--e-dur) var(--e-ease), transform var(--e-dur) var(--e-ease);
 }
 .primary:active:not(:disabled) { transform: scale(0.97); transition-duration: 0.1s; }
-.primary:disabled { background: var(--e-surface); color: var(--e-text-3); cursor: default; }
+.primary:disabled { background: var(--e-surface); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light); color: var(--e-text-3); cursor: default; }
 
 .welcome {
   position: absolute;

@@ -1,0 +1,44 @@
+/* Moodboard A · medidas del frame de Figma 2121:14367 (1920×1080) */
+.board {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2E2E2E 0%, #121212 60%);
+  color: #fff;
+  font-family: var(--font-family-primary);
+}
+.board > * { position: absolute; margin: 0; }
+
+.typeCard { left: 325px; top: 165px; width: 556px; height: 275px; border-radius: 18px; background: #1D1D1D; }
+.typeCard span { position: absolute; }
+.family { left: 26px; top: 20px; font-size: 12px; line-height: 15px; color: #9E9E9E; }
+.word { left: 22px; top: 58px; font-size: 76px; font-weight: 500; letter-spacing: -0.03em; line-height: 79.8px; }
+.weights {
+  left: 26px; right: 32px; top: 229px; padding-top: 13px;
+  border-top: 1px solid #2E2E2E;
+  font-size: 12px; line-height: 15px; color: #606060;
+}
+.aa { left: 798px; top: 193px; font-size: 290px; font-weight: 500; letter-spacing: -0.05em; line-height: 304px; }
+
+.phrases { left: 1278px; top: 165px; display: flex; flex-direction: column; gap: 16px; }
+.phrases p { margin: 0; font-size: 40px; letter-spacing: -0.03em; line-height: 44px; white-space: nowrap; }
+
+.card { top: 500px; height: 415px; border-radius: 18px; background: #1D1D1D; overflow: hidden; }
+.card > * { position: absolute; }
+
+.shape { border-radius: 999px; }
+.outline { box-shadow: inset 0 0 0 1px #9E9E9E; }
+
+/* semáforo en degradado con el punto encima (posiciones relativas a la card en 711, 500) */
+.marker { left: 307px; top: 183px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.zones {
+  left: 46px; top: 209px; width: 406px; height: 16px; border-radius: 8px;
+  background: linear-gradient(90deg, #E04F4A 17%, #FC664E 26%, #FFD952 50%, #B0D880 56%, #2FD5CB 59%,
+    #2FD5CB 74%, #B0D880 76%, #FFD952 78%, #FC664E 82%);
+}
+
+/* jugador: mandala de puntos casi invisible detrás, foto abajo y dorsal arriba a la izquierda */
+.mandala { left: -68px; top: -42px; width: 473px; height: 473px; }
+.photo { left: 0; top: 107px; width: 338px; height: 308px; object-fit: cover; }
+.dorsal { left: 29px; top: 0; font-size: 110px; font-weight: 500; letter-spacing: -0.05em; line-height: 139px; }

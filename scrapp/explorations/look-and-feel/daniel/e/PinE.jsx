@@ -14,7 +14,7 @@ import styles from './PinE.module.css';
  */
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
-export default function PinE({ panels = 'none', water, motion = 'slow', club, continueMode = 'button', result = 'ok' }) {
+export default function PinE({ blur = 'all', bgTone = 'black', panels = 'none', water, motion = 'slow', club, continueMode = 'button', result = 'ok', hold = false }) {
   const [pin, setPin] = useState('');
   const [state, setState] = useState('idle'); // idle · wrong · ok
 
@@ -26,7 +26,8 @@ export default function PinE({ panels = 'none', water, motion = 'slow', club, co
       setTimeout(() => { setPin(''); setState('idle'); }, 450);
     } else {
       setState('ok');
-      setTimeout(() => { setPin(''); setState('idle'); }, 1200);
+      // hold (Presentación, 27/11): el "Welcome" se queda hasta pasar de lámina
+      if (!hold) setTimeout(() => { setPin(''); setState('idle'); }, 1200);
     }
   };
 
@@ -41,7 +42,7 @@ export default function PinE({ panels = 'none', water, motion = 'slow', club, co
 
   const { player } = club;
   return (
-    <div className={base.screen} data-panels={panels}>
+    <div className={`${base.screen} ${bgTone === 'webapp' ? base.webappBg : ''}`} data-panels={panels} data-blur={blur}>
       <Stage water={water} dim motion={motion} />
       <header className={base.header}>
         <img className={base.clubLogo} src={club.logo} alt={club.label} />

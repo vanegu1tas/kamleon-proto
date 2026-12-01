@@ -11,6 +11,8 @@ import LookA from '../explorations/look-and-feel/daniel/a/DirectionA';
 import LookB from '../explorations/look-and-feel/daniel/b/DirectionB';
 import LookC from '../explorations/look-and-feel/daniel/c/DirectionC';
 import LookE from '../explorations/look-and-feel/daniel/e/DirectionE';
+import LookF from '../explorations/look-and-feel/daniel/f/DirectionF';
+import LookPresentation from '../explorations/look-and-feel/daniel/Presentation';
 import VideoFlow from '../explorations/video/daniel/FlowRunner';
 import VideoDallas08 from '../explorations/video/daniel/dallas-08/FlowRunner';
 import VideoDallasDorsal from '../explorations/video/daniel/dallas-dorsal/FlowRunner';
@@ -82,7 +84,11 @@ export const SECTIONS = [
           { id: 'a', label: 'A · Kamleon evolucionado', author: 'Daniel', render: () => <LookA /> },
           { id: 'b', label: 'B · Instrumento', author: 'Daniel', render: () => <LookB /> },
           { id: 'c', label: 'C · Calma', author: 'Daniel', render: () => <LookC /> },
-          { id: 'e', label: 'E · Escenario', author: 'Daniel', render: () => <LookE /> },
+          { id: 'e', label: 'E · Inmersiva', author: 'Daniel', render: () => <LookE /> },
+          // 26/11: prueba rápida, las pantallas clave de la A con la piel de la webapp (degradado del Sidebar)
+          { id: 'f', label: 'F · Webapp', author: 'Daniel', render: () => <LookF /> },
+          // 25/11: recorrido cerrado para presentar (moodboard + Home, PIN, Score de A, C y E; sin engranaje)
+          { id: 'presentacion', label: 'Presentación', author: 'Daniel', render: () => <LookPresentation /> },
         ],
       },
       {

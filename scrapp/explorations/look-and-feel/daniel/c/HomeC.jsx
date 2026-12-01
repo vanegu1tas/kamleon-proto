@@ -1,4 +1,7 @@
 import ScreenC from './ScreenC';
+import HomeLayout from '../HomeLayout';
+import DotWaveC from './DotWaveC';
+import WaterC from './WaterC';
 import base from './C.module.css';
 import styles from './HomeC.module.css';
 
@@ -6,9 +9,19 @@ import styles from './HomeC.module.css';
  * Home / reposo · C (17/11). Mismo contenido que la Home de la A; en la C el halo respira detrás del titular y el
  * Log in es la píldora blanco cálido (sin la luz del borde: eso es de la A).
  */
-export default function HomeC(props) {
+export default function HomeC({ layout = 'actual', buttons = 'surface', effect = 'dots', splitLogo = 'corner', ...props }) {
+  // effect (25/11): 'dots' = puntos que se encienden en turquesa (DotWaveC) · 'none' = como antes
+  const fx = effect === 'dots' ? <DotWaveC /> : effect === 'water' ? <WaterC /> : null;   // 'water' = agua lenta (idea 2)
+  // Homes nuevas (25/11): KAMLEON® grande y las tres formas de guardar (HomeLayout); 'actual' = la de siempre
+  if (layout !== 'actual') return (
+    <ScreenC {...props} hideWordmark={layout !== 'split' || splitLogo === 'title'} swapHeader={layout === 'split' && splitLogo === 'swap'}>
+      {fx}
+      <HomeLayout layout={layout} base={base} text="var(--c-text)" text2="var(--c-text-2)" barraOneLine buttons={buttons} verb="urinate" splitLogo={splitLogo} />
+    </ScreenC>
+  );
   return (
     <ScreenC {...props}>
+      {fx}
       <main className={styles.main}>
         <h1 className={`${styles.hero} ${base.enter}`}>Track your hydration</h1>
         <p className={`${base.body} ${base.enter}`} style={{ animationDelay: '0.08s' }}>

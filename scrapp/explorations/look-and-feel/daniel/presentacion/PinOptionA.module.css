@@ -1,0 +1,60 @@
+/* medidas del frame de Figma (2403×1502) × 0,533 → 1280×800 */
+.screen {
+  position: relative; width: 1280px; height: 800px; overflow: hidden; background: #000;
+  font-family: var(--font-family-primary); color: #fff;
+}
+.logo { position: absolute; left: 57px; top: 59px; line-height: 0; }
+
+.stage { position: absolute; inset: 0; transition: opacity 0.35s ease; }
+.out { opacity: 0; pointer-events: none; }
+
+/* izquierda: saludo, foto y último score */
+.left { position: absolute; left: 121px; top: 235px; display: flex; flex-direction: column; gap: 42.6px; }
+.title { margin: 0; font-size: 74.6px; line-height: 84.4px; letter-spacing: -0.02em; font-weight: 400; }   /* Book (Daniel, 27/11; en el Figma, Medium) */
+.row { display: flex; align-items: center; gap: 21.3px; }
+.photo { width: 119.8px; height: 119.3px; border-radius: 50%; display: block; }
+.pill {
+  box-sizing: border-box; height: 119.3px; padding: 25.6px 25.6px 25.6px 38.3px;
+  display: flex; align-items: center; gap: 21.3px;
+  border-radius: 999px; background: rgba(47, 213, 203, 0.15);
+}
+.labels { display: flex; flex-direction: column; gap: 12.8px; padding-top: 4.3px; min-width: 146.5px; white-space: nowrap; }
+.kicker, .range { font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.25; }
+.kicker { font-size: 15px; }
+.range { font-size: 17px; color: #2FD5CB; }
+.chip {
+  box-sizing: border-box; width: 116.1px; height: 68.2px;
+  display: flex; align-items: center; justify-content: center; gap: 8.5px;
+  border-radius: 999px; background: #032523; box-shadow: inset 0 0.5px 23.5px rgba(47, 213, 203, 0.6);
+  font-size: 30.1px; font-weight: 500; line-height: 1;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #2FD5CB; }
+
+/* derecha: puntos del PIN y teclado redondo */
+.pad { position: absolute; left: 883.1px; top: 193.2px; width: 276.7px; display: flex; flex-direction: column; align-items: center; gap: 42.6px; }
+.dots { display: flex; gap: 6.8px; }
+.pinDot {
+  box-sizing: border-box; width: 26.6px; height: 26.6px; border-radius: 50%;
+  background: rgba(44, 44, 44, 0.5); box-shadow: inset 0 0 0 1.1px #2C2C2C;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.pinDotOn { background: #FAFAFA; box-shadow: none; }
+.keys { display: grid; grid-template-columns: repeat(3, 85.1px); column-gap: 10.7px; row-gap: 17px; }
+.key {
+  width: 85.1px; height: 85.1px; border: 0; border-radius: 50%; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(44, 44, 44, 0.5); box-shadow: inset 0 0 0 1.1px #2C2C2C;
+  font: inherit; font-size: 42.6px; line-height: 1; letter-spacing: -0.02em; color: #fff;
+  transition: background 0.15s ease;
+}
+.keyHit { background: rgba(152, 152, 152, 0.5); box-shadow: none; }
+
+.welcome {
+  position: absolute; inset: 0; margin: 0; display: grid; place-items: center;
+  font-size: 74.6px; font-weight: 500; letter-spacing: -0.02em;
+  animation: welcomeIn 0.4s ease 0.2s both;
+}
+@keyframes welcomeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Opción N (Daniel, 30/11): sin stroke en las teclas ni en los huecos de los números */
+.flat .key, .flat .pinDot { box-shadow: none; }

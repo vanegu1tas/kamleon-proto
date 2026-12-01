@@ -24,13 +24,13 @@
   letter-spacing: -0.05em;
   fill: #fff;
 }
-.pctFino { font-size: 72px; letter-spacing: 0; fill: var(--e-text-2); }
+.pctFino { font-size: 67px; letter-spacing: 0; fill: #fff; }   /* 32 % del número, como el Score de hoy (64/200) */
 
 .statusActual { font-family: var(--font-family-primary); font-size: 68px; font-weight: 500; }
 .statusFino   { font-family: var(--font-family-primary); font-size: 48px; font-weight: 500; letter-spacing: -0.03em; }
 
 .message { font-family: var(--font-family-primary); font-size: 30px; font-weight: 400; fill: #fff; }
-.fino .message { font-size: 26px; fill: var(--e-text-2); }
+.fino .message { font-size: 26px; fill: #fff; }   /* blanco, como el Score de hoy (Daniel, 27/11; antes gris) */
 
 .rule { stroke: var(--e-border); stroke-width: 1; }
 .cmpLabel { font-family: var(--font-family-primary); font-size: 20px; fill: var(--e-text-2); }

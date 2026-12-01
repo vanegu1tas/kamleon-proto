@@ -19,6 +19,10 @@
   /* pieza (teclas, tarjetas dentro de un panel): velo blanco plano y borde finísimo */
   --e-glass: linear-gradient(var(--e-surface), var(--e-surface));
   --e-glass-edge: inset 0 0 0 1px var(--e-border);
+  /* blur detrás de las superficies translúcidas (Daniel, 26/11: encima de las bolitas, lo de detrás se cuela).
+     Engranaje "Blur": data-blur='dark' solo el panel oscuro, 'all' también el velo claro (teclas, botones) */
+  --e-blur-dark: none;
+  --e-blur-light: none;
 
   position: relative;
   width: 1280px;
@@ -30,12 +34,22 @@
   font-family: var(--font-family-primary);
   box-sizing: border-box;
 }
+/* Experimento (Daniel, 26/11): la E con el fondo de la F (el degradado del Sidebar de la webapp, el normal, no el marcado). Una capa
+   encima del escenario con lighten: donde el escenario es negro sale el degradado; sus luces quedan igual. Va por
+   debajo de la interfaz (z-index 1). */
+.webappBg::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(150deg, #0B0F12 55%, #161D24 100%);
+  mix-blend-mode: lighten;
+}
+[data-blur='dark'], [data-blur='all'] { --e-blur-dark: blur(16px); }
+[data-blur='all'] { --e-blur-light: blur(16px); }
 /* todo lo que no es el escenario va por encima */
 .screen > :not([aria-hidden='true']) { z-index: 1; }
 
 /* Panel negro translúcido: la pieza de la E */
 .panel {
-  background: var(--e-panel);
+  background: var(--e-panel); backdrop-filter: var(--e-blur-dark); -webkit-backdrop-filter: var(--e-blur-dark);
   border-radius: 24px;
   box-shadow: inset 0 0 0 1px var(--e-border);
 }
@@ -56,7 +70,7 @@
   height: 56px;
   border: 0;
   border-radius: 50%;
-  background: var(--e-panel);
+  background: var(--e-panel); backdrop-filter: var(--e-blur-dark); -webkit-backdrop-filter: var(--e-blur-dark);
   box-shadow: inset 0 0 0 1px var(--e-border);
   color: var(--e-text);
   display: grid;
@@ -72,7 +86,7 @@
 /* Tarjeta dentro de un panel: velo blanco muy suave */
 .card {
   border-radius: 16px;
-  background: var(--e-surface);
+  background: var(--e-surface); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light);
   box-shadow: inset 0 0 0 1px var(--e-border);
 }
 .cardsFill .card { background: rgba(255, 255, 255, 0.11); box-shadow: none; }
@@ -101,7 +115,7 @@
   transition: background var(--e-dur) var(--e-ease), color var(--e-dur) var(--e-ease), transform var(--e-dur) var(--e-ease);
 }
 .primary:active:not(:disabled) { transform: scale(0.97); transition-duration: 0.1s; }
-.primary:disabled { background: var(--e-surface); color: var(--e-text-3); cursor: default; }
+.primary:disabled { background: var(--e-surface); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light); color: var(--e-text-3); cursor: default; }
 
 .link {
   padding: 0;
@@ -118,7 +132,7 @@
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
-  background: var(--e-surface);
+  background: var(--e-surface); backdrop-filter: var(--e-blur-light); -webkit-backdrop-filter: var(--e-blur-light);
   color: var(--e-text-2);
   font: inherit;
   font-size: 17px;
@@ -137,7 +151,9 @@
 /* Sin paneles (Daniel, 17/11). Los paneles de Peloton existen porque detrás hay vídeo; nuestro fondo lo controlamos.
    Fuera las cajas grandes (Home, PIN, Score, Wizard): el texto va sobre el negro. Lo negro translúcido se queda
    solo en las piezas que se tocan (tarjetas, teclas), que así se separan del agua. */
-.screen[data-panels='none'] .panel:not(.keepPanel) { background: transparent; box-shadow: none; }
+/* sin paneles: el contenedor existe pero sin material; tampoco blur (con el blur del 26/11 el panel transparente seguía
+   difuminando la ola y se veía como una caja: PIN, Home, banda del Score) */
+.screen[data-panels='none'] .panel:not(.keepPanel) { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* el QR de la Home conserva su panel (Daniel, 17/11: ahí sí funciona) */
 .keepPanel {}
-.screen[data-panels='none'] .card { background: var(--e-panel); box-shadow: inset 0 0 0 1px var(--e-border); }
+.screen[data-panels='none'] .card { background: var(--e-panel); backdrop-filter: var(--e-blur-dark); -webkit-backdrop-filter: var(--e-blur-dark); box-shadow: inset 0 0 0 1px var(--e-border); }

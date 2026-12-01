@@ -1,0 +1,34 @@
+/* medidas del frame de Figma (2403×1502) × 0,533 → 1280×800 */
+.screen {
+  position: relative; width: 1280px; height: 800px; overflow: hidden; background: #000;
+  font-family: var(--font-family-primary); color: #fff;
+}
+
+.logo { position: absolute; right: 52px; top: 52px; line-height: 0; }   /* arriba a la derecha (Daniel, 30/11); antes a la izquierda */
+
+.title {
+  position: absolute; left: 101px; top: 211px; margin: 0;
+  font-size: 87.3px; line-height: 84.4px; letter-spacing: -0.02em; font-weight: 400;
+}
+
+.save { position: absolute; left: 101px; top: 537px; display: flex; flex-direction: column; gap: 17.8px; }
+.label { margin: 0; font-size: 17.9px; line-height: 21px; color: #8F8F8F; text-transform: uppercase; font-weight: 500; }   /* mayúsculas y Medium (Daniel, 30/11) */
+.row { display: flex; gap: 15.9px; }
+
+.card {
+  box-sizing: border-box; width: 349px; height: 151px; padding: 23.8px;
+  border: 0; border-radius: 25.5px; background: #1F1F1F; color: #fff;
+  display: flex; flex-direction: column; gap: 42.6px; text-align: left;
+  font: inherit;
+}
+.cardOn { background: #535353; cursor: pointer; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; height: 32px; }
+.aside { margin-top: 4px; color: #BDBDBD; line-height: 0; }
+.text { font-size: 23.85px; line-height: 30px; letter-spacing: -0.36px; }
+
+.cardQr { flex-direction: row; justify-content: space-between; align-items: center; gap: 19.8px; }
+.col { display: flex; flex-direction: column; gap: 42.6px; align-self: stretch; }
+.qr {
+  box-sizing: border-box; width: 110.8px; height: 110.8px; padding: 9.9px;
+  border-radius: 12.8px; background: #fff; line-height: 0;
+}

@@ -16,7 +16,7 @@ import styles from './RosterE.module.css';
  */
 const TEAM_FOR = { arsenal: 'arsenal', dallas: 'dallas', villa: null };
 
-export default function RosterE({ panel = 'float', ...props }) {
+export default function RosterE({ panel = 'float', card = 'dorsal', material = 'veil', ...props }) {
   const { clubKey } = props;
   const roster = useMemo(() => {
     const players = ROSTERS.football.players;
@@ -25,23 +25,24 @@ export default function RosterE({ panel = 'float', ...props }) {
   }, [clubKey]);
   const [picked, setPicked] = useState(null);
   const side = panel === 'side';
+  const dorsal = card === 'dorsal' ? styles.dorsal : '';   // tarjeta de la B (24/11); no aplica a Círculos
 
   if (panel === 'float' || panel === 'circles') {
     const circles = panel === 'circles';
     return (
       <ScreenE {...props} back>
         <h1 className={`${base.title} ${styles.topTitle} ${base.enter}`}>Choose your profile</h1>
-        <div className={circles ? styles.circleGrid : styles.floatGrid} key={panel}>
+        <div className={circles ? styles.circleGrid : `${styles.floatGrid} ${dorsal}`} key={panel}>
           {roster.map((pl, i) => (
             <button key={pl.id ?? `${pl.number}-${pl.name}`}
-              className={`${circles ? styles.circle : `${styles.player} ${styles.floatCard}`} ${base.enter} ${picked === pl ? styles.picked : ''}`}
+              className={`${circles ? styles.circle : `${styles.player} ${styles.floatCard} ${material === 'veil' ? styles.veilCard : ''}`} ${base.enter} ${picked === pl ? styles.picked : ''}`}
               style={{ animationDelay: `${0.1 + Math.min(i, 30) * 0.015}s` }} onClick={() => setPicked(pl)}>
               {pl.photo ? <img className={styles.photo} src={pl.photo} alt="" /> : <span className={styles.photo}>{initials(pl.short ?? pl.name)}</span>}
               <span className={styles.name}>{pl.short ?? pl.name}</span>
               <span className={styles.number}>{pl.number}</span>
             </button>
           ))}
-          <button className={`${circles ? styles.circle : `${styles.player} ${styles.floatCard}`} ${styles.qrCard} ${base.enter}`}
+          <button className={`${circles ? styles.circle : `${styles.player} ${styles.floatCard} ${material === 'veil' ? styles.veilCard : ''}`} ${styles.qrCard} ${base.enter}`}
             style={{ animationDelay: `${0.1 + Math.min(roster.length, 30) * 0.015}s` }}>
             <span className={styles.photo}><QrIcon /></span>
             <span className={styles.name}>Staff</span>
@@ -58,7 +59,7 @@ export default function RosterE({ panel = 'float', ...props }) {
       {!side && <h1 className={`${base.title} ${styles.topTitle} ${base.enter}`}>Choose your profile</h1>}
       <section className={`${styles.panel} ${side ? styles.side : styles.full} ${base.panel} ${base.slideR}`} key={panel}>
         {side && <h1 className={`${base.title} ${styles.title}`}>Choose your profile</h1>}
-        <div className={styles.grid}>
+        <div className={`${styles.grid} ${dorsal}`}>
           {roster.map((pl, i) => (
             <button key={pl.id ?? `${pl.number}-${pl.name}`} className={`${styles.player} ${base.card} ${base.enter} ${picked === pl ? styles.picked : ''}`}
               style={{ animationDelay: `${0.2 + Math.min(i, 24) * 0.012}s` }} onClick={() => setPicked(pl)}>

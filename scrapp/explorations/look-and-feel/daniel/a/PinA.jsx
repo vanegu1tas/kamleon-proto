@@ -11,7 +11,7 @@ import styles from './PinA.module.css';
  */
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
-export default function PinA({ light, strength, club, continueMode = 'button', result = 'ok' }) {
+export default function PinA({ light, strength, club, continueMode = 'button', result = 'ok', hold = false }) {
   const [pin, setPin] = useState('');
   const [state, setState] = useState('idle'); // idle · wrong · ok
 
@@ -23,7 +23,8 @@ export default function PinA({ light, strength, club, continueMode = 'button', r
       setTimeout(() => { setPin(''); setState('idle'); }, 450);
     } else {
       setState('ok');
-      setTimeout(() => { setPin(''); setState('idle'); }, 1200);
+      // hold (Presentación, 27/11): el "Welcome" se queda hasta pasar de lámina
+      if (!hold) setTimeout(() => { setPin(''); setState('idle'); }, 1200);
     }
   };
 

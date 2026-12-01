@@ -1,0 +1,4 @@
+.board { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+
+/* el contenido (sin manchas ni fondo) del frame 2208:18584, que ya mide 1920×1080 (1/12); exportado a 2× */
+.content { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }

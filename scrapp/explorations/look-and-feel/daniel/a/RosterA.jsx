@@ -8,10 +8,11 @@ import styles from './RosterA.module.css';
  * Elegir jugador · A (17/11). La plantilla de Fast Track (fútbol, 28, páginas de 20 por dorsal) con el estilo de la
  * A: tarjetas (borde fino o relleno, opción común) con foto redonda, nombre y dorsal en gris; rangos de dorsales en
  * chips (el elegido en blanco). Aston Villa no tiene fotos: sale con iniciales.
+ * card 'dorsal' (por defecto, 24/11) = la tarjeta de la B · 'actual' = la de antes (foto, nombre y dorsal en fila).
  */
 const TEAM_FOR = { arsenal: 'arsenal', dallas: 'dallas', villa: null };
 
-export default function RosterA(props) {
+export default function RosterA({ card = 'dorsal', ...props }) {
   const { clubKey } = props;
   const pages = useMemo(() => {
     const players = ROSTERS.football.players;
@@ -37,7 +38,7 @@ export default function RosterA(props) {
         </div>
       </div>
 
-      <div className={styles.grid} key={page}>
+      <div className={`${styles.grid} ${card === 'dorsal' ? styles.dorsal : ''}`} key={page}>
         {current.map((pl, i) => (
           <button key={pl.id ?? pl.number} className={`${styles.player} ${base.card} ${picked === pl.number ? styles.picked : ''}`}
             style={{ animationDelay: `${i * 0.015}s` }} onClick={() => setPicked(pl.number)}>

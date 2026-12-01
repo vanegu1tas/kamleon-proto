@@ -10,6 +10,15 @@
   min-width: 260px;
 }
 
+/* con muchas filas (el RE ya pasa de 18, 30/11) la lista no cabe en la ventana: scroll dentro del menú */
+.list {
+  max-height: min(460px, calc(100vh - 170px));   /* tope fijo y, en ventanas bajas, lo que quepa (30/11) */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
 /* el título va en la fila de la tecla, a su derecha; como serigrafía */
 .title {
   color: var(--text-muted);

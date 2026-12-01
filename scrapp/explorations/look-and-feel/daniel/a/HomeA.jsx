@@ -1,4 +1,5 @@
 import ScreenA from './ScreenA';
+import HomeLayout from '../HomeLayout';
 import base from './A.module.css';
 import styles from './HomeA.module.css';
 
@@ -8,7 +9,13 @@ import styles from './HomeA.module.css';
  * Opción "Brillo": una luz que recorre el borde del Log in, blanca o turquesa (el turquesa rompe la regla de la A
  * "solo para Hydrated"; se compara para decidir si la Home puede ser un momento de marca).
  */
-export default function HomeA({ beam = 'turquoise', beamCount = '2', ...props }) {
+export default function HomeA({ layout = 'actual', beam = 'turquoise', beamCount = '2', ...props }) {
+  // Homes nuevas (25/11): KAMLEON® grande y las tres formas de guardar (HomeLayout); 'actual' = la de siempre
+  if (layout !== 'actual') return (
+    <ScreenA {...props} hideWordmark={layout !== 'split'}>
+      <HomeLayout layout={layout} base={base} text="var(--a-text)" text2="var(--a-text-2)" />
+    </ScreenA>
+  );
   return (
     <ScreenA {...props}>
       <main className={styles.main}>

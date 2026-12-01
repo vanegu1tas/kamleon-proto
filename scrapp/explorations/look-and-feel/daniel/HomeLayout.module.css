@@ -1,0 +1,102 @@
+/* Homes nuevas (25/11) sobre la pantalla de 1280×800. Los colores vienen de la dirección (--hl-text, --hl-text-2);
+   las tarjetas, botones y entradas son las suyas (base.card, base.link, base.enter). */
+.root { position: absolute; inset: 0; color: var(--hl-text); font-family: var(--font-family-primary); }
+.root > * { position: absolute; }
+
+/* piezas */
+.tile {
+  display: flex; align-items: center; gap: 20px;
+  padding: 0 28px; box-sizing: border-box;
+  border: 0; color: var(--hl-text); font: inherit; text-align: left; cursor: pointer;
+}
+.tileLabel { font-size: 24px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+.name { height: 104px; }
+.icon { flex: none; color: var(--hl-text-2); }
+.qrTile { padding: 24px 28px; color: var(--hl-text); }
+.qrTile svg { flex: none; color: var(--hl-text-2); }
+.guest { text-decoration: none; font-size: 20px; }
+
+/* brazalete: siempre abajo en el centro (el lector RFID está ahí) */
+.band {
+  left: 50%; bottom: 22px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.rings { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+.rings b { width: 14px; height: 14px; border-radius: 50%; background: var(--hl-text); }
+.rings i {
+  position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--hl-text-2);
+  animation: ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.rings i:nth-child(2) { animation-delay: 1.2s; }
+@keyframes ring { from { transform: scale(0.35); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+.bandLabel { font-size: 20px; font-weight: 500; color: var(--hl-text); }
+.down { color: var(--hl-text-2); animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* 1 · marca arriba al centro, nombre a la izquierda, QR a la derecha */
+.marcaTop { left: 0; right: 0; top: 150px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.marcaSub { margin: 0; font-size: 28px; color: var(--hl-text-2); }
+.marcaName { left: 96px; top: 372px; }
+.marcaName .tile { width: 360px; }
+.marcaQr { right: 96px; top: 336px; }
+.marcaQr .tile { width: 360px; }
+.marcaGuest { left: 0; right: 0; top: 560px; display: flex; justify-content: center; }
+
+/* 2 · marca y titular a la izquierda, nombre y QR en columna a la derecha */
+.splitLeft { left: 96px; top: 236px; display: flex; flex-direction: column; align-items: flex-start; }
+.splitTitle { margin: 0 0 32px; font-size: 88px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.05; }
+.splitRight { right: 96px; top: 196px; width: 440px; display: flex; flex-direction: column; gap: 16px; }
+.splitRight .tile { width: 100%; height: 160px; }   /* 25/11: los dos del mismo alto, el del QR */
+
+/* 4 · "Just pee." arriba; abajo, la barra para guardar con la banda en el centro, sobre el lector */
+.barraTop { left: 0; right: 0; top: 128px; display: flex; flex-direction: column; align-items: center; gap: 44px; text-align: center; }
+.barraTitle { margin: 0; font-size: 64px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; }
+.barraTitle span { color: var(--hl-text-2); }
+.barraOne { font-size: 48px; white-space: nowrap; }
+.barraRule {
+  left: 96px; right: 96px; top: 550px;
+  display: flex; align-items: center; gap: 20px;
+  font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hl-text-2);
+}
+.barraRule::before, .barraRule::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--hl-text) 14%, transparent); }
+.barraName { left: 96px; top: 612px; }
+.barraName .tile { width: 340px; }
+.barraQr { right: 96px; top: 612px; }
+.barraQr .tile { width: 340px; height: 104px; padding: 0 28px; }
+
+/* 4B · guardar como titular: marca, "Save your hydration.", nombre y QR, orinar sin cuenta como alternativa.
+   25/11: más contenidos (botones 400×120, titular 44px), los dos botones juntos al centro con 24 de separación */
+.guardarTop { left: 0; right: 0; top: 120px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+.guardarTitle { margin: 0; font-size: 44px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; }
+.guardarName { right: calc(50% + 12px); top: 330px; }
+.guardarQr { left: calc(50% + 12px); top: 330px; }
+.big { width: 400px; height: 120px; }
+.big .tileLabel { font-size: 24px; }
+.qrTile.big { padding: 0 28px; gap: 24px; }
+.name.big { padding: 0 32px; gap: 20px; }
+.guardarGuest { left: 0; right: 0; top: 490px; display: flex; justify-content: center; }
+
+/* botones en blanco (opción, 25/11): Find your name blanco; QR oscuro sobre blanco dentro de su tarjeta */
+.root.white .name.tile { background: #FFFFFF; box-shadow: none; color: #111111; }
+.white .name .icon { color: #111111; }
+.white .qrTile svg { box-sizing: content-box; padding: 8px; border-radius: 8px; background: #FFFFFF; color: #111111; }
+
+/* Home 2 con KAMLEON® encima del titular (C, 25/11) */
+.splitLogo { margin-bottom: 40px; }
+
+/* banda más tranquila (Home 2, Daniel 25/11): sin el punto; las ondas salen sutiles detrás de la frase y solo se
+   mueve la flecha; la frase algo más separada de la flecha */
+.bandSoft { gap: 18px; }
+.bandSoft .rings { position: absolute; left: 50%; top: 13px; width: 96px; height: 96px; margin: -48px 0 0 -48px; z-index: -1; }
+.bandSoft .rings b { display: none; }
+.bandSoft .rings i { box-shadow: inset 0 0 0 1px var(--hl-text-2); animation-name: ringSoft; animation-duration: 5.4s; }
+.bandSoft .rings i:nth-child(2) { animation-delay: 2.7s; }
+@keyframes ringSoft { from { transform: scale(0.4); opacity: 0.35; } to { transform: scale(1.5); opacity: 0; } }
+.bandSoft .down { animation: none; }   /* 25/11: la flecha quieta; solo respira el círculo */
+/* Home 2 (25/11): icono de persona más grande, a medio camino del QR, para compensar las dos tarjetas */
+.splitRight .name .icon { width: 56px; height: 56px; }
+.splitRight .name .icon * { stroke-width: 1.3; }
+.splitRight .name { gap: 28px; }
+/* mientras espera su retraso, la segunda onda ya toma el estado inicial (si no, se veía un círculo entero quieto: Daniel, 25/11) */
+.rings i { animation-fill-mode: backwards; }

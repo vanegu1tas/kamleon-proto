@@ -43,3 +43,28 @@
 .chevron { width: 32px; height: 18px; color: var(--e-text); animation: nudge 1.8s ease-in-out infinite; }
 @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 
+
+/* Home de marca (20/11): mandala de agua arriba (Stage, 640/196, Ø340), KAMLEON® grande debajo y el contenido */
+.brand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 392px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.wordmark { display: block; }
+.brandTitle { margin: 34px 0 0; font-size: 52px; font-weight: 400; letter-spacing: -0.035em; line-height: 1; }
+.brandActions { margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.brandActions button:first-child { min-width: 220px; }
+/* variante centrada: el bloque (KAMLEON®, título, Log in, enlace) centrado sobre el mandala */
+.brandCenter { top: 392px; transform: translateY(-50%); }
+/* encima de los puntos el gris secundario se pierde: el enlace en el blanco del texto */
+.brandCenter .brandActions button:last-child { color: var(--e-text); }
+/* medio mandala a la derecha: el texto a la izquierda, sobre negro, y el QR abajo a la izquierda */
+.brandSide { left: 120px; right: auto; top: 50%; transform: translateY(-50%); align-items: flex-start; text-align: left; }
+.brandSide .brandTitle { font-size: 64px; }
+.brandSide .brandActions { align-items: flex-start; }
+.qrLeft { right: auto; left: 56px; }

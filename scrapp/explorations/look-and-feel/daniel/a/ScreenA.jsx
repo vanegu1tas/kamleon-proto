@@ -5,7 +5,7 @@ import base from './A.module.css';
  * Marco común de todas las pantallas de la A: fondo (liso / luz arriba / foco), intensidad, tarjetas (borde o
  * relleno) y la cabecera con el escudo del club a la izquierda y KAMLEON® a la derecha.
  */
-export default function ScreenA({ light, strength, cards, club, header = true, back = false, className = '', onClick, children }) {
+export default function ScreenA({ hideWordmark = false, light, strength, cards, club, header = true, back = false, className = '', onClick, children }) {
   const cls = [
     base.screen,
     base[light] ?? '',
@@ -28,7 +28,7 @@ export default function ScreenA({ light, strength, cards, club, header = true, b
             )}
             <img className={base.clubLogo} src={club.logo} alt={club.label} />
           </div>
-          <LogoKamleon width={120} height={22} color="#9E9E9E" />
+          {!hideWordmark && <LogoKamleon width={120} height={22} color="#9E9E9E" />}
         </header>
       )}
       {children}

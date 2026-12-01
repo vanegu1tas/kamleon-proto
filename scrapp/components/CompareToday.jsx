@@ -3,7 +3,7 @@ import DeviceFrame from './DeviceFrame';
 import HomeScreen from '../screens/flow/HomeScreen';
 import ChooseAvatarScreen from '../screens/flow/ChooseAvatarScreen';
 import PinEntryScreen from '../screens/flow/PinEntryScreen';
-import Exploration5, { getZoneIndex5 } from '../screens/Exploration5';
+import ScoreScreen from '../recommendation/screens/ScoreScreen';
 import { ListScreen, NETWORKS } from '../screens/wizard/WizardRunner';
 import { AVATARS } from '../data/mockFlowData';
 import styles from './CompareToday.module.css';
@@ -15,14 +15,23 @@ import styles from './CompareToday.module.css';
  *
  *   <CompareToday on={cmp} screen="score" label="A · Kamleon evolucionado">{pantalla}</CompareToday>
  */
+// Encendida, la comparación se mantiene al pasar a otra dirección con las flechas (Daniel, 18/11): se guarda en la sesión
+const CMP_KEY = 'look-and-feel:compare';
+export function useCompareToday() {
+  const [on, setOn] = useState(() => { try { return sessionStorage.getItem(CMP_KEY) === '1'; } catch { return false; } });
+  useEffect(() => { try { sessionStorage.setItem(CMP_KEY, on ? '1' : '0'); } catch { /* sin almacenamiento */ } }, [on]);
+  return [on, setOn];
+}
+
 const noop = () => {};
 const TODAY_SCORE = 75;
 
-function TodayScreen({ screen }) {
+export function TodayScreen({ screen }) {
   if (screen === 'home') return <HomeScreen onLogin={noop} onSimulateQr={noop} onSimulateRfid={noop} onGuest={noop} />;
   if (screen === 'roster') return <ChooseAvatarScreen onSelect={noop} onClose={noop} />;
   if (screen === 'pin') return <PinEntryScreen avatar={AVATARS[0]} onComplete={noop} onBack={noop} onClose={noop} />;
-  if (screen === 'score') return <Exploration5 score={TODAY_SCORE} glowZoneIdx={getZoneIndex5(TODAY_SCORE)} textStage="full" />;
+  // el Score de hoy, el último: el del Recommendation Engine (Daniel, 27/11; antes la Exploration 5)
+  if (screen === 'score') return <ScoreScreen score={TODAY_SCORE} variant="original" />;
   if (screen === 'wizard') return <ListScreen title="Select the WIFI network" onBack={noop} items={NETWORKS.map(n => ({ label: n.name, locked: n.locked }))} onSelect={noop} />;
   return null;
 }

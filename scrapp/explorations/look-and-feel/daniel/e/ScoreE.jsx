@@ -14,20 +14,20 @@ import styles from './ScoreE.module.css';
  * Secuencia (curva de la A): el gauge se llena y el número cuenta → estado → mensaje → comparación (opcional).
  * Tocar la pantalla vuelve a empezar.
  */
-const CX = 640, CY = 388, R = 272;
-const GAUGE_START = 240, GAUGE_SWEEP = 240, GAP = 4;
+export const CX = 640, CY = 388, R = 272;
+export const GAUGE_START = 240, GAUGE_SWEEP = 240, GAP = 4;
 const COUNT_MS = 2200;   // como la scrapp actual (FlowRunner): 2,2 s
 const SCORE = 75;
 const RESULT_S = 15;
 
 const ZONE_BOUNDS = [{ start: 0, end: 37.5 }, { start: 37.5, end: 59.5 }, { start: 59.5, end: 90.5 }, { start: 90.5, end: 100 }];
-const ZONES = [
+export const ZONES = [
   { key: 'severely',   label: 'Severely dehydrated', arc: 0.26, glow: '#FB7B4A' },
   { key: 'dehydrated', label: 'Dehydrated',          arc: 0.27, glow: '#FF9500' },
   { key: 'hydrated',   label: 'Hydrated',            arc: 0.35, glow: '#2FD5CB', healthy: true },
   { key: 'over',       label: 'Over hydrated',       arc: 0.12, glow: '#FF3B30' },
 ];
-const GRADS = [
+export const GRADS = [
   { x1: 390, y1: 555, x2: 390, y2: 266, stops: [[0, '#E04F4A'], [1, '#FAC63E']] },
   { x1: 662, y1: 117, x2: 412, y2: 239, stops: [[0, '#96D68F'], [0.45, '#FFF170'], [1, '#FAC63E']] },
   { x1: 912, y1: 382, x2: 682, y2: 119, stops: [[0, '#96D68F'], [0.11, '#2FD5CB'], [0.75, '#2FD5CB'], [1, '#96D68F']] },
@@ -39,12 +39,12 @@ const MESSAGES = [
   [95, 'You are close to the optimal range.'], [100, 'You are above the optimal range.'],
 ];
 
-const polar = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
-const arcPath = (r, a1, a2) => {
+export const polar = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+export const arcPath = (r, a1, a2) => {
   const [x1, y1] = polar(r, a1), [x2, y2] = polar(r, a2);
   return `M ${x1} ${y1} A ${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2} ${y2}`;
 };
-function zonePath(sw, a1, a2, capR) {
+export function zonePath(sw, a1, a2, capR) {
   const Ro = R + sw / 2, Ri = R - sw / 2;
   const dao = Math.atan2(capR, Ro - capR) * 180 / Math.PI, dai = Math.atan2(capR, Ri + capR) * 180 / Math.PI;
   const p = (r, a) => polar(r, a).map(v => v.toFixed(2)).join(' ');
@@ -53,13 +53,13 @@ function zonePath(sw, a1, a2, capR) {
     A ${capR} ${capR} 0 0 1 ${p(Ro - capR, a2)} L ${p(Ri + capR, a2)} A ${capR} ${capR} 0 0 1 ${p(Ri, a2 - dai)}
     A ${Ri} ${Ri} 0 ${li} 0 ${p(Ri, a1 + dai)} A ${capR} ${capR} 0 0 1 ${p(Ri + capR, a1)} Z`;
 }
-const ANGLES = (() => {
+export const ANGLES = (() => {
   const avail = GAUGE_SWEEP - (ZONES.length - 1) * GAP;
   let c = GAUGE_START;
   return ZONES.map((z, i) => { const a1 = c, a2 = c + z.arc * avail; c = a2 + (i < ZONES.length - 1 ? GAP : 0); return { a1, a2 }; });
 })();
-const zoneIndex = s => { const i = ZONE_BOUNDS.findIndex(b => s <= b.end); return i === -1 ? ZONES.length - 1 : i; };
-const scoreToAngle = s => {
+export const zoneIndex = s => { const i = ZONE_BOUNDS.findIndex(b => s <= b.end); return i === -1 ? ZONES.length - 1 : i; };
+export const scoreToAngle = s => {
   const i = zoneIndex(s), { start, end } = ZONE_BOUNDS[i], { a1, a2 } = ANGLES[i];
   return a1 + (end === start ? 0 : (s - start) / (end - start)) * (a2 - a1);
 };
@@ -76,7 +76,7 @@ function colorAt(i, x, y) {
 const easeOut = t => Math.sin(t * Math.PI / 2);
 const GLOW_OPACITY = { gradient: 1, soft: 0.3, water: 0 };
 
-export default function ScoreE({ panels = 'none', water, motion = 'slow', club, gauge = 'actual', layout = 'center', behind = 'water', compare = true }) {
+export default function ScoreE({ blur = 'all', bgTone = 'black', panels = 'none', water, motion = 'slow', club, gauge = 'actual', layout = 'center', behind = 'water', compare = true }) {
   const [run, setRun] = useState(0);
   const [value, setValue] = useState(0);
   const [stage, setStage] = useState(0);   // 0 contando · 1 estado · 2 mensaje · 3 comparación
@@ -118,7 +118,7 @@ export default function ScoreE({ panels = 'none', water, motion = 'slow', club, 
   const message = MESSAGES.find(([end]) => SCORE <= end)[1];
 
   return (
-    <div className={`${base.screen} ${fino ? styles.fino : ''}`} data-panels={panels} onClick={() => setRun(r => r + 1)}>
+    <div className={`${base.screen} ${bgTone === 'webapp' ? base.webappBg : ''} ${fino ? styles.fino : ''}`} data-panels={panels} data-blur={blur} onClick={() => setRun(r => r + 1)}>
       {/* el Score va siempre con el escenario neutro (gris y más oscuro): nada compite con las zonas */}
       {/* Detrás del número (Daniel, 17/11): 'water' = la esfera de agua que se esparce, en el color de la zona, sustituye
           al degradado · 'soft' = el degradado muy transparente · 'gradient' = el de siempre. Con la esfera, el resto
@@ -177,7 +177,9 @@ export default function ScoreE({ panels = 'none', water, motion = 'slow', club, 
 
         {/* número */}
         {fino ? (
-          <text x={CX} y="378" textAnchor="middle" dominantBaseline="middle" className={styles.numFino}>
+          // número y % en la misma línea base y los dos en blanco, como el Score de hoy (RE; Daniel, 27/11): antes el %
+          // iba gris y centrado en vertical. y 429 = el 378 de antes con base media + 51 (el número no se mueve)
+          <text x={CX} y="429" textAnchor="middle" className={styles.numFino}>
             {shown}<tspan className={styles.pctFino} dx="6">%</tspan>
           </text>
         ) : (

@@ -1,0 +1,63 @@
+/* Moodboard C · medidas del frame de Figma 2134:16946 (1920×1080) */
+.board {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #121110;
+  color: #F5F2EE;
+  font-family: var(--font-family-primary);
+}
+.board > * { position: absolute; margin: 0; }
+.board i { display: block; }
+
+/* halo gris verdoso y, dentro, los puntos del mandala (rejilla 22 px, blanco 7 %) que se desvanecen hacia fuera */
+.halo, .dots { left: -51px; top: 40px; width: 1300px; height: 1000px; }
+.halo { background: radial-gradient(ellipse closest-side, rgba(42, 51, 49, 0.9) 0%, rgba(42, 51, 49, 0.45) 45%, rgba(18, 17, 16, 0) 100%); }
+.dots {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
+  background-position: 0 4px;
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 0%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side, #000 0%, transparent 100%);
+}
+
+/* resultado */
+.num { left: 308px; top: 170px; font-size: 240px; letter-spacing: -0.04em; line-height: 304px; }
+.pct { left: 566px; top: 289px; font-size: 120px; line-height: 152px; color: #fff; }
+.label { left: 318px; top: 554px; font-size: 16px; font-weight: 500; letter-spacing: 0.14em; line-height: 20px; color: #2FD5CB; }
+.phrase { left: 318px; top: 588px; font-size: 64px; letter-spacing: -0.025em; line-height: 81px; white-space: nowrap; }
+.zone { top: 886.5px; height: 5px; border-radius: 2.5px; }
+.marker {
+  left: 744.2px; top: 878px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* vidrio mate: velo 8 → 3 %, borde 10 %, canto claro arriba (16 %) */
+.glass {
+  border-radius: 22.6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+.glass > * { position: absolute; }
+
+.typeCard { left: 979px; top: 150px; width: 622px; height: 245px; }
+.family { left: 28.3px; top: 22.6px; font-size: 11.3px; line-height: 14px; color: #A39E97; }
+.word { left: 24.5px; top: 58.4px; font-size: 71.6px; letter-spacing: -0.025em; line-height: 91px; }
+.weights {
+  left: 28.3px; width: 565.5px; top: 199.8px; padding-top: 13.2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 11.3px; line-height: 14px; color: #6B6660;
+}
+
+.playerCard { left: 979px; top: 447px; width: 301.6px; height: 282.7px; }
+.photo { left: 94.2px; top: 47.2px; width: 113.1px; height: 113.1px; border-radius: 50%; object-fit: cover; }
+.name { left: 0; right: 0; top: 184.7px; text-align: center; font-size: 22.6px; line-height: 29px; }
+.number { left: 0; right: 0; top: 218.7px; text-align: center; font-size: 12.25px; font-weight: 500; letter-spacing: 0.14em; line-height: 15px; color: #A39E97; }
+
+.shapesCard { left: 1299.4px; top: 447px; width: 301.6px; height: 282.7px; }
+.pill { left: 28.3px; width: 245px; height: 60.3px; border-radius: 999px; }
+.pillVeil { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+
+.swatch { top: 847.1px; width: 82.9px; height: 82.9px; border-radius: 50%; }

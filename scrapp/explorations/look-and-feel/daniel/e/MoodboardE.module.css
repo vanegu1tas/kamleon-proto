@@ -1,0 +1,61 @@
+/* Moodboard E · medidas del frame de Figma 2130:14522 (1920×1080) */
+.board {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-family-primary);
+}
+.board > * { position: absolute; margin: 0; }
+
+.glow {
+  left: 1185px; top: 677px; width: 283px; height: 180px;
+  opacity: 0.5;
+  background: linear-gradient(90deg, rgba(47, 213, 203, 0.4) -9%, rgba(26, 127, 121, 0.04) 100%);
+  filter: blur(50px);
+}
+
+.wave { left: 319px; top: 150px; width: 793px; height: 708px; border-radius: 24px; overflow: hidden; }
+.wave img { position: absolute; left: -183px; top: 135px; width: 1111px; height: 686px; }
+
+/* semáforo en degradado (se mantiene en todas las direcciones) */
+.zones {
+  left: 1175px; top: 924px; width: 432px; height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, #E04F4A 17%, #FC664E 26%, #FFD952 50%, #B0D880 56%, #2FD5CB 59%,
+    #2FD5CB 74%, #B0D880 76%, #FFD952 78%, #FC664E 82%);
+}
+
+/* material: cristal ahumado (negro 66 %, sin blur) y velo blanco 7 %, con la ola detrás */
+.glass, .veil { top: 756px; width: 352px; height: 174px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+.glass { left: 353px; border-radius: 24px; background: rgba(0, 0, 0, 0.66); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.veil { left: 734px; border-radius: 18px; background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+.typeCard {
+  left: 335px; top: 166px; width: 546px; height: 275px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+.typeCard span { position: absolute; }
+.family { left: 30px; top: 20px; font-size: 12px; line-height: 15px; color: #9E9E9E; }
+.word { left: 26px; top: 58px; font-size: 76px; font-weight: 500; letter-spacing: -0.03em; line-height: 79.8px; }
+.weights {
+  left: 30px; right: 30px; top: 229px; padding-top: 13px;
+  border-top: 1px solid #2E2E2E;
+  font-size: 12px; line-height: 15px; color: #606060;
+}
+
+.shape { width: 93px; height: 93px; }
+.shapeSolid { background: #fff; }
+.shapeVeil { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10); }
+
+.player {
+  top: 791px; width: 105px; height: 105px; border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16);
+}
+
+.phrase { left: 1175px; top: 224px; width: 640px; font-size: 56px; letter-spacing: -0.02em; line-height: 71px; }
+.aa { left: 828px; top: 220px; font-size: 190px; font-weight: 500; letter-spacing: -0.05em; line-height: 304px; }
