@@ -25,7 +25,11 @@ function easeOutCubic(t) {
 // shrinkTo (Exploración 7, 26/11): en vez de apagarse y mandar el número a la esquina, el score entero (arco, número y
 // rango) se encoge y se va a un lado ({ x, y, s }: translate desde su sitio y escala desde el centro del arco); la frase
 // de debajo del rango se apaga. settled: ya llegado (sin animación), para que la recomendación lo pinte igual.
-export default function ScoreScreen({ score = 48, exiting = false, variant = 'dallas', exitTo, shrinkTo, settled = false, instant = false, keepZone = false, curve = false, backdrop = null }) {
+export default function ScoreScreen({ score = 48, exiting = false, variant = 'dallas', exitTo, shrinkTo, settled = false, instant = false, keepZone = false, curve = false, backdrop = null, center = null, dissolve = false }) {
+  // dissolve (Exploración 18, 30/11): al salir, el número no viaja: se apaga en su sitio y lo sustituyen sus puntos (NumberDots)
+  // center (Look & feel, Opción N; 27/11): función (número que va subiendo, revealed: el indicador ya paró) → lo que va en
+  // el centro en vez del número y
+  // su halo; sin él, como siempre
   // keepZone (Exploración 9, 26/11): al salir todo se apaga en su sitio (sin encogerse) salvo el punto, que recoge ZoneTrace
   // ahí mismo: es el que dibuja la silueta de la botella
   const fadeOut = keepZone && exiting ? { opacity: 0, transition: 'opacity 0.5s ease-out' } : undefined;
@@ -45,7 +49,7 @@ export default function ScoreScreen({ score = 48, exiting = false, variant = 'da
     const el = numRef.current;
     const to = exitTo ?? (original ? { x: -410, y: -203, s: 0.32 } : { x: -410, y: -241, s: 0.32 });
     // en recta solo hace falta cuando hay salto o tiempo propio (la 13): el resto lo hace la transición de CSS
-    if ((!curve && !to.pop && !to.ms) || !exiting || shrinkTo || !el) return undefined;
+    if ((!curve && !to.pop && !to.ms) || !exiting || shrinkTo || dissolve || !el) return undefined;
     // control: en curva avanza de lado antes de subir (poco pronunciada); en recta, a mitad de camino (línea recta)
     const cx = curve ? to.x * 0.7 : to.x / 2, cy = curve ? 0 : to.y / 2;
     // to.pop (la 13, 27/11): el número llega a su sitio ya más pequeño de la cuenta (85 %) y de ahí salta a su tamaño,
@@ -63,7 +67,7 @@ export default function ScoreScreen({ score = 48, exiting = false, variant = 'da
     const a = el.animate(frames, { duration: to.ms ?? 750,   // to.ms: la 13 viaja más rápido (550, 27/11)
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
     return () => a.cancel();
-  }, [curve, exiting, exitTo, shrinkTo, original]);
+  }, [curve, exiting, exitTo, shrinkTo, original, dissolve]);
 
   // Cada vez que cambia el score objetivo, la aguja arranca de cero otra vez: es la misma
   // lectura que haría la unidad al terminar la muestra.
@@ -148,7 +152,7 @@ export default function ScoreScreen({ score = 48, exiting = false, variant = 'da
             cx={CX} cy={CY} r={250}
             fill={`url(#rcGlow-${z.key})`}
             className={styles.glow}
-            style={{ opacity: revealed && zone.key === z.key && !(keepZone && exiting) ? 1 : 0 }}
+            style={{ opacity: !center && revealed && zone.key === z.key && !(keepZone && exiting) ? 1 : 0 }}
           />
         ))}
 
@@ -206,10 +210,12 @@ export default function ScoreScreen({ score = 48, exiting = false, variant = 'da
 
       {/* El número no se apaga con el resto: viaja hasta la esquina donde vive en la
           recomendación, para que se lea como el mismo dato y no como otro nuevo. */}
-      <div ref={numRef} className={`${styles.center} ${original ? styles.baseline : ''}`} style={curve && exiting && !shrinkTo ? { color: zone.color, transition: 'color 0.75s ease-out' } : shrinkTo ? { transform: 'none' } : exiting ? { color: zone.color, ...(exitTo && { transform: `translate(${exitTo.x}px, ${exitTo.y}px) scale(${exitTo.s})` }) } : undefined}>
+      {center ? center(display, revealed) : (
+      <div ref={numRef} data-score-num="" className={`${styles.center} ${original ? styles.baseline : ''}`} style={dissolve && exiting ? { transform: 'none', opacity: 0, transition: 'opacity 0.2s ease-out 0.05s' } : curve && exiting && !shrinkTo ? { color: zone.color, transition: 'color 0.75s ease-out' } : shrinkTo ? { transform: 'none' } : exiting ? { color: zone.color, ...(exitTo && { transform: `translate(${exitTo.x}px, ${exitTo.y}px) scale(${exitTo.s})` }) } : undefined}>
         <span className={styles.number}>{display}</span>
         <span className={styles.percent}>%</span>
       </div>
+      )}
       </div>
     </div>
   );
